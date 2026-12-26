@@ -39,14 +39,6 @@ def explain_bad_input(request: Request, error: RequestValidationError) -> JSONRe
     return JSONResponse(status_code=422, content={"error": text})
 
 
-@app.exception_handler(analyzer.ChecksNotReadyError)
-def explain_not_ready(request: Request, error: analyzer.ChecksNotReadyError) -> JSONResponse:
-    return JSONResponse(
-        status_code=503,
-        content={"error": "Checking is not ready yet. We are still building it."},
-    )
-
-
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Report that the service is running."""

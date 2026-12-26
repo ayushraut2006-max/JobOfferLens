@@ -92,11 +92,8 @@ def test_errors_and_logs_never_contain_the_message(fake_analyzer, caplog):
     assert "private-words" not in caplog.text
 
 
-def test_unfinished_rules_never_invent_a_result(monkeypatch):
-    def not_ready(message):
-        raise analyzer.ChecksNotReadyError
-
-    monkeypatch.setattr(analyzer, "analyze", not_ready)
-    response = client.post("/api/analyze", json={"message": MESSAGE})
-    assert response.status_code == 503
-    assert "risk_band" not in response.json()
+def test_the_real_rules_answer_through_the_api():
+    result = client.post("/api/analyze", json={"message": "\U0001f600 Pay the joining fee of Rs 500 for this job."}).json()
+    flag = result["red_flags"][0]
+    assert (result["risk_band"], result["scam_types"]) == ("HIGH_RISK", ["upfront_fee"])
+    assert (flag["evidence"], flag["start"], flag["end"]) == ("Pay the joining fee of Rs 500", 2, 31)
