@@ -9,6 +9,7 @@ from app.rules import RULES
 SCAM_TYPES = {
     "upfront_fee", "task_scam", "identity_theft", "money_mule", "government_job", "overseas_job", "recruiter_impersonation",
 }
+GENUINE = Path(__file__).with_name("genuine_messages.txt")
 SCREENER = Path(__file__).parents[1] / "app" / "static" / "screener.js"
 
 
@@ -45,6 +46,13 @@ def test_samples_on_the_page_give_the_expected_band():
         "Chat-only recruiter": "SUSPICIOUS_VERIFY",
         "Ordinary interview": "NO_CLEAR_SCAM_SIGNALS",
     }
+
+
+def test_ordinary_recruiter_messages_get_no_warning():
+    # Written for this project, not taken from a dataset.
+    messages = GENUINE.read_text(encoding="utf-8").splitlines()
+    assert len(messages) > 20
+    assert [text for text in messages if analyze(text).risk_band != "NO_CLEAR_SCAM_SIGNALS"] == []
 
 
 def test_every_rule_has_a_known_scam_type_and_a_next_step():

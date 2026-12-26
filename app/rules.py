@@ -30,8 +30,11 @@ def pattern(words: str) -> re.Pattern[str]:
 
 
 CURRENCY = r"(?:[a-z]{0,3}[\u20b9$\u20ac\u00a3\u20a6\u20b1\u20b5]|\b(?:rs|inr|usd|aed|sar|qar|pkr|bdt|npr|lkr|ksh|kes|ngn|ghs|zar|rm|php|sgd|aud|cad|nzd|gbp|eur|[rn](?=\d))\b\.?|\br(?=\d)|\bn(?=\d))"
+UNIT = r"(?:rs|rupees|inr|usd|dollars|aed|dirhams|k|bucks|pesos?|euros?|rubles|riyals?|baht|yen|won|dinars|ringgit|ghs|php|pounds)"
 PIECES = {
-    "AMOUNT": rf"(?:{CURRENCY} ?(?:\d[\d,]{{0,12}}(?:\.\d{{1,2}})?k?\b|<number>)|(?<![\d,.])\d[\d,]{{0,12}}(?:\.\d{{1,2}})? ?(?:/-|(?:rs|rupees|inr|usd|dollars|aed|dirhams|k)\b))",
+    "AMOUNT": rf"(?:{CURRENCY} ?(?:\d[\d,]{{0,12}}(?:\.\d{{1,2}})?k?\b|<number>)|(?<![\d,.])\d[\d,]{{0,12}}(?:\.\d{{1,2}})? ?(?:/-|{UNIT}\b))",
+    # A pay figure, with or without a currency. Datasets hide some numbers behind a tag.
+    "PAY": rf"(?:{CURRENCY} ?)?(?:<(?:phone_)?number>|\d[\d,]{{1,12}}(?:\.\d{{1,2}})?)(?: ?{UNIT}\b)?",
     # What people are told the money is for.
     "FOR": (
         r"(?:registration|application|enrol?lment|service|joining|onboarding|training|starter|joining kit|kit|certificat\w+|certification course|verification|background"
@@ -39,7 +42,7 @@ PIECES = {
         r"|courier|delivery|shipping|interview|appointment|offer letter|placement|consultancy|clearance|medical|id card|badge|screening|installation"
         r"|slot|booking|induction|membership|set-?up|guidance|token)"
     ),
-    "CHAT": r"(?:whats ?app|telegram|signal app|kakaotalk|wechat|line id)",
+    "CHAT": r"(?:wh?ats?[ -]?app|wasap|whats(?=:)|telegram|signal (?:app|on your)|kakaotalk|wechat|line id)",
     "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|need|want)",
     "BANK_LOGIN": r"(?:(?:net ?banking|internet banking|online banking|bank) (?:login|log-in|password|credentials|username|user ?id|details and password)|net ?banking details)",
     "SECRET": (
@@ -85,7 +88,8 @@ ASKS_FOR_PAYMENT = [
 
 SIMPLE_WORK = re.compile(
     r"\b(?:simple|easy|basic typing|typing (?:work|jobs?)|copy[ -]paste|no (?:experience|skills?|target|qualification)|from (?:your|home|anywhere|any) ?(?:phone|mobile)?"
-    r"|online tasks?|(?:rate|rating|review|like|liking|follow|watch|subscribe)\w* |part[ -]?time|minutes (?:a|per) day|hotel|clips?)\b"
+    r"|online tasks?|(?:rate|rating|review|like|liking|follow|watch|subscribe)\w* |part[ -]?time|part ?/ ?full|typing|minutes (?:a|per) day|hotel|clips?"
+    r"|online|(?:at|on the) home|(?:mobile|cell|smart) ?phones?|easily|no time limit|any ?time|spare time)\b"
 )
 PAID_WORK = re.compile(r"\b(?:earn\w*|pay\w*|paid|commissions?|income|salary|bonus|make|get)\b|[\u20b9$\u20ac\u00a3\u20a6\u20b1]")
 GOVERNMENT_JOB = re.compile(
@@ -194,7 +198,7 @@ RULES = [
         scam_type=None,
         patterns=[
             pattern(r"\b(?:contact|message|msg|text|reply|join|add|call|chat|reach|ping|write|send|share|connect|dm|via|through|by|on|to|at|or|/) ?(?:[\w'-]+ ){0,4}?(?:/ ?)?{CHAT}\b(?: (?:only|group|channel|number))?(?:(?: at| on|:)? ?\+?\d[\dx -]{7,14})?"),
-            pattern(r"\b{CHAT}(?: (?:me|us|now|at|on|number))? ?:? ?(?:\+?\d[\dx -]{7,14}|<phone_number>|now\b)"),
+            pattern(r"\b{CHAT}(?: (?:me|us|now|at|on|number|contact|understand))? ?:? ?(?:<url>|https?:|\+?\d[\dx -]{7,14}|<phone_number>|now\b)"),
             pattern(r"\b(?:wa\.me|t\.me|chat\.whatsapp\.com)/[\w+/-]+"),
         ],
     ),
@@ -233,7 +237,9 @@ RULES = [
         patterns=[
             pattern(r"\b(?:earn(?:ing)?s?|make|get|receive|pay(?:ing|s)?|salary|income|commission)\b[^.!?\n]{0,30}?{AMOUNT}(?: ?(?:-|to|and) ?{AMOUNT})?[^.!?\n]{0,12}?(?:\b(?:per|a|an|each|every|for each|for every) |/ ?)(?:day|week|task|review|video|rating|set|booking|batch|like)\b"),
             pattern(r"\b(?:earn(?:ing)?s?|make|get|pay(?:ing|s)?|salary|income)\b[^.!?\n]{0,30}?{AMOUNT}(?: ?(?:-|to|and) ?{AMOUNT})? (?:daily|weekly)\b"),
-            pattern(r"\bdaily (?:pay|payment|income|earnings?|salary) (?:of |is |up to )*{AMOUNT}|\bearn {AMOUNT}(?: per month| monthly|/month)?"),
+            pattern(r"\b(?:earn\w*|make|get|reach|receive|income|wages?|salary|pay|payment|daily|upto|up to)\b[^.!?\n]{0,30}?{PAY}(?: ?(?:-|to|and|~) ?{PAY})?(?! ?(?:times|hours?|hrs|minutes|calls))(?: ?[a-z]{1,8}){0,2}? ?(?:(?:in |for )?(?:per|a|each|every) ?day|/ ?day|daily|everyday)\b"),
+            pattern(r"\bdaily (?:salary|income|wages?|pay|payment|earnings?)\b[^.!?\n]{0,15}?{PAY}(?: ?(?:-|to|and) ?{PAY})?|\bdaily (?:upto|up to) {PAY}"),
+            pattern(r"\bdaily (?:pay|payment|income|earnings?|salary) (?:of |is |up to )*{AMOUNT}|\bearn (?:up ?to )?{AMOUNT}(?: ?- ?{AMOUNT})?(?!,?\d| ?(?:to|plus|an hour|per hour|per annum|per year|a year|/ ?h\w*)\b)(?: per month| monthly| ?/ ?month)?"),
         ],
         only_with=SIMPLE_WORK,
     ),

@@ -23,6 +23,7 @@ JOB_WORDS = re.compile(
             r"payroll|timesheets?|joining (?:bonus|fee|kit)|reship\w*",
             r"(?:part|full)[ -]?time(?:rs?)?|wfh|(?:work\w*|earn\w*|typing) (?:from|at) home|home[ -]based|(?:day|night) shift",
             r"data[ -]entry|form[ -]filling|task (?:group|team|platform)|your portfolio|approved your offer",
+            r"joining date|careers?|(?:driv\w+|car|vehicle|truck)\b[^.!?\n]{0,60}\b(?:stickers?|decals?|logo)|(?:stickers?|decals?|logo)\b[^.!?\n]{0,60}\b(?:car|vehicle|truck)",
             r"for the [\w ,/-]{2,40} (?:role|position|post)|(?:role|post) of",
         ]
     )
@@ -37,7 +38,7 @@ JOB_HINTS = [
         r"earn\w*|income|(?:make|get) (?:over |up ?to )?(?:rs\.? ?|[$\u20b9\u20ac\u00a3])?[\d,.]+k?|make money",
         r"commissions?",
         r"positions?|roles?|openings?",
-        r"staff|workers?|assistant|coordinator",
+        r"staff|workers?|helpers?|labou?rers?|team lead|assistant|coordinator",
         r"appl(?:y|ied|ication|icants?)",
         r"joining|join (?:us|our)",
         r"work(?:ing)?",
@@ -45,7 +46,7 @@ JOB_HINTS = [
         r"remote(?:ly)?|from (?:home|your phone|anywhere)",
         r"company",
         r"hr",
-        r"daily|(?:per|a|each) (?:day|week|month|review|task|hour|shift)|(?<=/)(?:day|week|month|review|task)",
+        r"daily|(?:per|a|each) (?:day|week|month|review|task|hour|shift)|/ ?(?:day|week|month|review|task)|(?:morning |evening |your )?shift",
         r"selected|your profile",
         r"reviews?|ratings?|rate \d+|likes?|subscribe|screenshots?",
         r"we(?:'ll| will)? pay|get paid|receive your money",
