@@ -1,31 +1,39 @@
 // Shows an analysis. Message text is only ever added as text, never as HTML.
 
+import { showHelp } from "./help.js";
 import { startReasons } from "./reasons.js";
+import { showHelpRows } from "./sheet.js";
 
 const BANDS = {
   HIGH_RISK: {
     title: "High risk",
     lead: "Clear warning signs were found. Do not pay or share anything until you have checked independently.",
+    advice: "Do not pay or share anything until you have checked independently",
   },
   SUSPICIOUS_VERIFY: {
     title: "Verify first",
     lead: "Some warning signs were found. Check the employer yourself before you reply or share anything.",
+    advice: "Check the employer yourself before you reply",
   },
   NO_CLEAR_SCAM_SIGNALS: {
     title: "No clear scam signals",
     lead: "We found no clear warning signs. This does not prove that the job is real.",
+    advice: "Check that the job is real before you reply",
   },
   NOT_JOB_RELATED: {
     title: "Not a job message",
     lead: "This tool only checks job messages, so we did not look for scam signs here.",
+    advice: "What to do next",
   },
   UNSUPPORTED_LANGUAGE: {
     title: "English only",
     lead: "We can only check messages written in English, so this one was not checked.",
+    advice: "What to do next",
   },
   TOO_SHORT: {
     title: "Too short to check",
     lead: "There is not enough text to check. Paste the full message if you have it.",
+    advice: "What to do next",
   },
 };
 
@@ -73,23 +81,45 @@ function reasonItem(flag, index) {
   item.append(
     element("p", "reason-kind", strong ? "Strong signal" : "Weaker signal"),
     title,
-    element("p", "reason-quote", `\u201c${flag.evidence}\u201d`),
+    // The line and the mark show this on screen, so it is only for screen readers.
+    element("p", "visually-hidden", `Words in the message: ${flag.evidence}`),
     element("p", "", flag.explanation),
   );
   return item;
 }
 
+// The start of each next step that stands out. Advice that does not match is shown plain.
+const KEY_WORDS =
+  /^(?:Do not \w+|Never \w+|Keep a screenshot|Find the company's phone number|Look for this (?:job|vacancy)|Check again|Ask (?:the embassy|someone you trust)|Stop|Paste the whole message)\b/;
+
+function listItem(line) {
+  const item = element("li");
+  const keyWords = line.match(KEY_WORDS)?.[0] ?? "";
+  if (keyWords) item.append(element("strong", "", keyWords));
+  item.append(line.slice(keyWords.length));
+  return item;
+}
+
 function fillList(id, lines) {
-  document.getElementById(id).replaceChildren(...lines.map((line) => element("li", "", line)));
+  document.getElementById(id).replaceChildren(...lines.map(listItem));
   document.getElementById(`${id}-section`).hidden = lines.length === 0;
 }
 
-// Lists whichever sections this result has, so new sections get a link without changes here.
+// The bar at the bottom of the first screen on laptops.
+const JUMP_LINKS = {
+  "paid-section": "Already paid or shared something?",
+  "next-steps-section": "What to do next",
+  "checklist-section": "Check it yourself",
+  "replies-section": "Not sure what to reply?",
+};
+
 function buildJumpLinks() {
-  const links = [...document.querySelectorAll("#after-result > section:not([hidden])")].map((section) => {
+  const links = Object.entries(JUMP_LINKS).map(([id, title]) => {
+    const section = document.getElementById(id);
     const heading = section.querySelector("h2");
     heading.tabIndex = -1;
-    const link = element("a", "", heading.textContent);
+    const link = element("a", "", title);
+    link.hidden = section.hidden;
     link.href = `#${section.id}`;
     link.addEventListener("click", (event) => {
       // Scroll without changing the address, so the Back button does not step through sections.
@@ -99,9 +129,7 @@ function buildJumpLinks() {
     });
     return link;
   });
-  const nav = document.getElementById("jump-links");
-  nav.replaceChildren(...links);
-  nav.hidden = links.length === 0;
+  document.getElementById("jump-links").replaceChildren(...links);
 }
 
 // Once the large title has scrolled under the header, the header shows the result instead.
@@ -119,6 +147,7 @@ export function renderResult(message, result) {
   title.textContent = band.title;
   title.style.setProperty("--characters", band.title.length);
   document.getElementById("band-lead").textContent = band.lead;
+  document.getElementById("advice-title").textContent = band.advice;
   document.getElementById("brand-band").textContent = band.title;
 
   const types = result.scam_types.map((type) => type.replaceAll("_", " ").toLowerCase());
@@ -146,7 +175,9 @@ export function renderResult(message, result) {
 
   fillList("next-steps", result.next_steps);
   fillList("uncertainty", result.uncertainty);
+  showHelp(band, result);
   buildJumpLinks();
+  showHelpRows();
 
   document.body.dataset.band = result.risk_band;
   document.getElementById("start-view").hidden = true;
