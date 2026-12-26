@@ -18,6 +18,40 @@ OTHER_LANGUAGE = "marked as not English by the dataset"
 NOT_REAL = "synthetic, so not used as a real test message"
 
 
+DATASETS = {
+    "jobkavach": {
+        "title": "JobKavach: India Job and Task Scam Dataset",
+        "creator": "J Srujan Vishwakarma",
+        "licence": "CC BY 4.0",
+        "url": "https://www.kaggle.com/datasets/jsrujanvishwakarma/jobkavach-india-job-scams",
+    },
+    "naukrishield": {
+        "title": "NaukriShield Job Offers",
+        "creator": "Adhipatya Saxena",
+        "licence": "CC BY-SA 4.0",
+        "url": "https://www.kaggle.com/datasets/adhipatyasaxena/naukrishield-job-offers",
+    },
+    "indian_social": {
+        "title": "Indian Social Media Fraud & Scam Detection Dataset",
+        "creator": "Nikhil Chauhan",
+        "licence": "CC BY 4.0",
+        "url": "https://www.kaggle.com/datasets/nikhilchauhan02/indian-social-media-fraud-and-scam-detection-dataset",
+    },
+    "scam_shield": {
+        "title": "Scam Shield",
+        "creator": "Mohamed Rasheq and the original authors listed on its page",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/rasheq/scam-shield-sms",
+    },
+    "afriscam": {
+        "title": "AfriScam",
+        "creator": "Tosin Amuda and Chanice Wanjiku Irungu",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/Afrieval/AfriScam",
+    },
+}
+
+
 class Row(NamedTuple):
     text: str
     label: int  # 1 is a scam, 0 is not
