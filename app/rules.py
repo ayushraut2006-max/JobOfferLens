@@ -30,8 +30,11 @@ def pattern(words: str) -> re.Pattern[str]:
 
 
 CURRENCY = r"(?:[a-z]{0,3}[\u20b9$\u20ac\u00a3\u20a6\u20b1\u20b5]|\b(?:rs|inr|usd|aed|sar|qar|pkr|bdt|npr|lkr|ksh|kes|ngn|ghs|zar|rm|php|sgd|aud|cad|nzd|gbp|eur|[rn](?=\d))\b\.?|\br(?=\d)|\bn(?=\d))"
+UNIT = r"(?:rs|rupees|inr|usd|dollars|aed|dirhams|k|bucks|pesos?|euros?|rubles|riyals?|baht|yen|won|dinars|ringgit|ghs|php|pounds)"
 PIECES = {
-    "AMOUNT": rf"(?:{CURRENCY} ?(?:\d[\d,]{{0,12}}(?:\.\d{{1,2}})?k?\b|<number>)|(?<![\d,.])\d[\d,]{{0,12}}(?:\.\d{{1,2}})? ?(?:/-|(?:rs|rupees|inr|usd|dollars|aed|dirhams|k)\b))",
+    "AMOUNT": rf"(?:{CURRENCY} ?(?:\d[\d,]{{0,12}}(?:\.\d{{1,2}})?k?\b|<number>)|(?<![\d,.])\d[\d,]{{0,12}}(?:\.\d{{1,2}})? ?(?:/-|{UNIT}\b))",
+    # A pay figure, with or without a currency. Datasets hide some numbers behind a tag.
+    "PAY": rf"(?:{CURRENCY} ?)?(?:<(?:phone_)?number>|\d[\d,]{{1,12}}(?:\.\d{{1,2}})?)(?: ?{UNIT}\b)?",
     # What people are told the money is for.
     "FOR": (
         r"(?:registration|application|enrol?lment|service|joining|onboarding|training|starter|joining kit|kit|certificat\w+|certification course|verification|background"
@@ -39,7 +42,9 @@ PIECES = {
         r"|courier|delivery|shipping|interview|appointment|offer letter|placement|consultancy|clearance|medical|id card|badge|screening|installation"
         r"|slot|booking|induction|membership|set-?up|guidance|token)"
     ),
-    "CHAT": r"(?:whats ?app|telegram|signal app|kakaotalk|wechat|line id)",
+    "CHAT": r"(?:wh?ats?[ -]?app|wasap|whats(?=:)|telegram|signal (?:app|on your)|kakaotalk|wechat|line id)",
+    # Work described only by its hours or place, not by a role.
+    "ANY_JOB": r"(?:(?:part|full)[ -]?(?:/ ?|and |or )?(?:part|full)?[ -]?time(?: ?/ ?full[ -]?time)?(?: (?:job|work|employment|staff|team|jobs))?|(?:an |the )?online (?:part[ -]?time )?(?:job|work)|work(?:ing)? (?:from|at) home)",
     "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|need|want)",
     "BANK_LOGIN": r"(?:(?:net ?banking|internet banking|online banking|bank) (?:login|log-in|password|credentials|username|user ?id|details and password)|net ?banking details)",
     "SECRET": (
@@ -85,7 +90,8 @@ ASKS_FOR_PAYMENT = [
 
 SIMPLE_WORK = re.compile(
     r"\b(?:simple|easy|basic typing|typing (?:work|jobs?)|copy[ -]paste|no (?:experience|skills?|target|qualification)|from (?:your|home|anywhere|any) ?(?:phone|mobile)?"
-    r"|online tasks?|(?:rate|rating|review|like|liking|follow|watch|subscribe)\w* |part[ -]?time|minutes (?:a|per) day|hotel|clips?)\b"
+    r"|online tasks?|(?:rate|rating|review|like|liking|follow|watch|subscribe)\w* |part[ -]?time|part ?/ ?full|typing|minutes (?:a|per) day|hotel|clips?"
+    r"|online|(?:at|on the) home|(?:mobile|cell|smart) ?phones?|easily|no time limit|any ?time|spare time)\b"
 )
 PAID_WORK = re.compile(r"\b(?:earn\w*|pay\w*|paid|commissions?|income|salary|bonus|make|get)\b|[\u20b9$\u20ac\u00a3\u20a6\u20b1]")
 GOVERNMENT_JOB = re.compile(
@@ -194,7 +200,7 @@ RULES = [
         scam_type=None,
         patterns=[
             pattern(r"\b(?:contact|message|msg|text|reply|join|add|call|chat|reach|ping|write|send|share|connect|dm|via|through|by|on|to|at|or|/) ?(?:[\w'-]+ ){0,4}?(?:/ ?)?{CHAT}\b(?: (?:only|group|channel|number))?(?:(?: at| on|:)? ?\+?\d[\dx -]{7,14})?"),
-            pattern(r"\b{CHAT}(?: (?:me|us|now|at|on|number))? ?:? ?(?:\+?\d[\dx -]{7,14}|<phone_number>|now\b)"),
+            pattern(r"\b{CHAT}(?: (?:me|us|now|at|on|number|contact|understand))? ?:? ?(?:<url>|https?:|\+?\d[\dx -]{7,14}|<phone_number>|now\b)"),
             pattern(r"\b(?:wa\.me|t\.me|chat\.whatsapp\.com)/[\w+/-]+"),
         ],
     ),
@@ -233,7 +239,9 @@ RULES = [
         patterns=[
             pattern(r"\b(?:earn(?:ing)?s?|make|get|receive|pay(?:ing|s)?|salary|income|commission)\b[^.!?\n]{0,30}?{AMOUNT}(?: ?(?:-|to|and) ?{AMOUNT})?[^.!?\n]{0,12}?(?:\b(?:per|a|an|each|every|for each|for every) |/ ?)(?:day|week|task|review|video|rating|set|booking|batch|like)\b"),
             pattern(r"\b(?:earn(?:ing)?s?|make|get|pay(?:ing|s)?|salary|income)\b[^.!?\n]{0,30}?{AMOUNT}(?: ?(?:-|to|and) ?{AMOUNT})? (?:daily|weekly)\b"),
-            pattern(r"\bdaily (?:pay|payment|income|earnings?|salary) (?:of |is |up to )*{AMOUNT}|\bearn {AMOUNT}(?: per month| monthly|/month)?"),
+            pattern(r"\b(?:earn\w*|make|get|reach|receive|income|wages?|salary|pay|payment|daily|upto|up to)\b[^.!?\n]{0,30}?{PAY}(?: ?(?:-|to|and|~) ?{PAY})?(?! ?(?:times|hours?|hrs|minutes|calls))(?: ?[a-z]{1,8}){0,2}? ?(?:(?:in |for )?(?:per|a|each|every) ?day|/ ?day|daily|everyday)\b"),
+            pattern(r"\bdaily (?:salary|income|wages?|pay|payment|earnings?)\b[^.!?\n]{0,15}?{PAY}(?: ?(?:-|to|and) ?{PAY})?|\bdaily (?:upto|up to) {PAY}"),
+            pattern(r"\bdaily (?:pay|payment|income|earnings?|salary) (?:of |is |up to )*{AMOUNT}|\bearn (?:up ?to )?{AMOUNT}(?: ?- ?{AMOUNT})?(?!,?\d| ?(?:to|plus|an hour|per hour|per annum|per year|a year|/ ?h\w*)\b)(?: per month| monthly| ?/ ?month)?"),
         ],
         only_with=SIMPLE_WORK,
     ),
@@ -247,6 +255,9 @@ RULES = [
             pattern(r"\b(?:like|liking|follow|following|subscribe|subscribing|watch|watching)\b (?:to |and |& |the |a |our |few |some |set |of |on |short |selected |assigned |daily |like |follow |comment |\d+ ){0,6}(?:[\w-]+ ){0,1}?(?:videos?|clips|posts?|pages?|channels?|reels)\b"),
             pattern(r"\b(?:rate|rating|review|reviewing)\b (?:a |our |few |some |selected |assigned |listed |\d+ ){0,3}(?:[\w-]+ ){0,1}?(?:hotels?|products?|listings?|restaurants?|stays?|apps?|items|properties)\b"),
             pattern(r"\b(?:hotel|product|app|restaurant|booking|merchant)[ -](?:rating|review|booking|optimi[sz]ation|task)s? (?:tasks?|work|role|jobs?|program\w*|assistants?|group|assignment)\b"),
+            pattern(r"\b(?:follow|like|liked|subscribe)\b[^.!?\n]{0,60}?\bscreenshots?\b|\bclick (?:on )?['\"]?like\b"),
+            pattern(r"\b(?:virtual|simulated|fake|grab(?:bing)?) orders?\b|\b(?:sales|store|product) rank(?:ing)?\b"),
+            pattern(r"\b(?:car|vehicle|truck|bike)s?\b[^.!?\n]{0,30}?\b(?:stickers?|decals?|logo)\b"),
             pattern(r"\b(?:sample|test) (?:hotel )?(?:bookings|reservations)\b"),
             pattern(r"\b(?:stickers?|decals?|logo)\b[^.!?\n]{0,40}?\b(?:your|any) (?:car|vehicle|truck|bike)s?\b|\b(?:drive|driving) (?:around )?with (?:our|a|the)\b[^.!?\n]{0,30}?\b(?:sticker|logo)"),
         ],
@@ -275,7 +286,50 @@ RULES = [
             # Adverts often miss a space, as in "gauges.Work closely", so these endings need one more sign.
             pattern(r"{LINK_START}(?=[a-z0-9.-]{0,80}(?:[-\d]|{SITE_WORD}))(?:[a-z0-9-]{1,40}\.){0,4}[a-z0-9-]{1,60}\.(?:top|club|shop|site|online|click|live|link|store){PATH}"),
             pattern(r"{LINK_START}(?:[a-z0-9-]{1,40}\.){0,4}(?=[a-z0-9]{1,40}-)(?=[a-z0-9-]{0,60}{SITE_WORD})[a-z0-9-]{1,60}\.(?:(?:com?|org|net)\.)?(?:com|net|org|info|co|in|io|app|my|ng|ph|za|uk|au|nz|ke|gh|ae|pk|ca|us|sg){PATH}"),
+            # A genuine contact is a person, phone or email. Being told to "contact" a bare link is not usual.
+            pattern(r"\b(?:contact|add|consult\w*|message|reach)\b(?: (?:me|us|him|her|here|the|manager|hr|on|at|by|via|more|now|my|link)){0,4} ?:? ?(?:<url>|https?://[\w./?=&%-]{3,120})"),
             pattern(r"\b(?:download|install)\b[^.!?\n]{0,40}?\b(?:app\b[^.!?\n]{0,20}?\blink|[\w.-]+\.apk)\b"),
+        ],
+    ),
+    Rule(
+        code="SUDDEN_OFFER",
+        severity="weak",
+        title="It says you are selected without saying how",
+        explanation="If you did not apply or speak to anyone, a sudden selection is a common opening for a scam. If you did apply, confirm it with the company directly.",
+        scam_type=None,
+        patterns=[
+            # A named role, as in "selected for the role of Analyst", is ordinary hiring wording.
+            pattern(r"\b(?:(?:you (?:are|have been|were)|you've been|u are|on being|been) (?:selected|chosen|hired|approved|accepted)|(?:chose|selected|chosen) you)\b[^.!?\n]{0,20}?\b(?:for|to|as) [^.!?\n]{0,20}?(?:{ANY_JOB}|join our company|(?:a|the|this) (?:job|offer|(?:well[ -]paying|great|good|high[ -]paying) (?:job|opportunity)|job offer))\b"),
+            pattern(r"\b(?:application|applicati0n|cv|resume|review)\b[^.!?\n]{0,40}?\b(?:has|have|was|been|is) (?:been )?(?:approved|passed)\b|\bpassed your (?:job |resume |cv )*application\b"),
+        ],
+    ),
+    Rule(
+        code="VAGUE_JOB",
+        severity="weak",
+        title="It does not say what the work is",
+        explanation="Real job messages name the company, the role and the duties. Offers that only mention a phone, free time or working from home are often scams.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:hiring|recruiting|recruitment|looking for|need|recruit)\b (?:for )?(?:a |an |our |some |new |many |more |\d+ |online |the )*(?:{ANY_JOB}[ -]?)?(?:online )?(?:team|staff|personnel|employees|jobs|homeworkers|people|members)\b(?=[^\n]{0,120}?\b(?:home|online|phone|salary|wages?|daily|easy|simple|earn))"),
+            pattern(r"\b(?:urgent(?:ly)? )?need(?:s|ed)? (?:for|of) (?:\d+ )?(?:workers?|staff|people)\b"),
+            pattern(r"\bwork(?:ing)? (?:from|at|on|on the) home\b[^.!?\n]{0,15}?\b(?:salary|wages?|income)\b(?:[^.!?\n]{0,10}?{PAY})?|\b(?:salary|wages?|income)\b[^.!?\n]{0,10}?{PAY}[^.!?\n]{0,15}?\bwork(?:ing)? (?:from|at) home\b"),
+            pattern(r"\bwork (?:with|by|through|using|on|via) (?:a |your )?(?:mobile|cell|smart)? ?(?:phone|smartphone)\b|\bavailable on your (?:smartphone|mobile phone|phone)\b"),
+            pattern(r"\b(?:only|just|all you|you) need (?:is )?(?:a |an |to use a |your |the )?(?:internet|mobile|cell|smart)? ?(?:and a )?(?:phone|cellphone|smartphone|mobile)\b"),
+            pattern(r"\bno time limit\b|\bnot disturb you|\bnot affect your current (?:job|work)|\bwithout leaving your (?:job|work)|\b(?:in|use) your (?:spare|free) time\b"),
+            pattern(r"\bwant to (?:make|earn) (?:some |extra |more )?money\b|\b(?:make|earn) money (?:at|from) home\b"),
+            pattern(r"\b(?:have|offer(?:ing)?) (?:you )?(?:a |an )?(?:good |easy |simple |online )?(?:part[ -]?time|online) (?:job|work)\b"),
+        ],
+    ),
+    Rule(
+        code="LETTER_LINK",
+        severity="weak",
+        title="It asks you to open a link for a letter or details",
+        explanation="Links to an offer or interview letter are often used to collect your details or install a harmful app. Ask for the letter from the company's own email address.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:download|open|view|get|collect)\b[^.!?\n]{0,30}?\b(?:letter|contract)\b[^.!?\n]{0,40}?(?:\bclick|\blink\b|<url>|https?:|\[link\])"),
+            pattern(r"\b(?:for|more|further|kindly) (?:more |the |further )*(?:info\w*|details?)\b[^.!?\n]{0,50}?(?:\bclick[ -]?(?:here|<url>|on)|\bopen the link|\bclick the link)"),
+            pattern(r"\bclick (?:here|the link|on the link|this link|to)\b[^.!?\n]{0,40}?\b(?:contact|consult\w*|more info|details|letter|share your details|get)\b"),
         ],
     ),
 ]
