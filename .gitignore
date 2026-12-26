@@ -8,8 +8,9 @@ __pycache__/
 .env
 .env.*
 
-# Original dataset downloads (never commit)
+# Dataset messages can hold personal details (never commit)
 ml/data/raw/
+ml/data/processed/
 
 # Local tools
 .vercel/
