@@ -760,3 +760,52 @@ mark.weak {
     padding: 2rem 2.5rem;
   }
 }
+
+/* Lines from each reason to its marked words. */
+.result-columns {
+  position: relative;
+}
+
+#reason-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#reason-lines .strong {
+  stroke: var(--red);
+}
+
+#reason-lines .weak {
+  stroke: var(--brown);
+  stroke-dasharray: 6 4;
+}
+
+.reason button {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.reason button:hover {
+  text-decoration: underline;
+}
+
+mark {
+  cursor: pointer;
+}
+
+/* When only one line is shown, the other marks and reasons step back. */
+.one-at-a-time mark:not(.active) {
+  background: #ffefc4;
+}
+
+@media (min-width: 62rem) {
+  .one-at-a-time .reason:not(.active) {
+    border-top-width: 2px;
+  }
+}

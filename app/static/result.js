@@ -1,5 +1,7 @@
 // Shows an analysis. Message text is only ever added as text, never as HTML.
 
+import { startReasons } from "./reasons.js";
+
 const BANDS = {
   HIGH_RISK: {
     title: "High risk",
@@ -36,6 +38,7 @@ function element(tag, className, text) {
 
 // Returns the message as text with <mark> around the evidence. Positions from the API count whole
 // characters, as Python does, so split the same way: JavaScript would count an emoji as two.
+// Each mark lists the flags it belongs to, as positions in the flags array.
 export function markMessage(message, flags) {
   const characters = Array.from(message);
   const valid = flags.filter((flag) => characters.slice(flag.start, flag.end).join("") === flag.evidence);
@@ -51,18 +54,25 @@ export function markMessage(message, flags) {
       output.append(text);
     } else {
       const strong = covering.some((flag) => flag.severity === "strong");
-      output.append(element("mark", strong ? "strong" : "weak", text));
+      const mark = element("mark", strong ? "strong" : "weak", text);
+      mark.dataset.flags = covering.map((flag) => flags.indexOf(flag)).join(" ");
+      output.append(mark);
     }
   }
   return output;
 }
 
-function reasonItem(flag) {
+function reasonItem(flag, index) {
   const strong = flag.severity === "strong";
   const item = element("li", strong ? "reason strong" : "reason weak");
+  item.dataset.flag = index;
+  const title = element("h2");
+  const button = element("button", "", flag.title);
+  button.type = "button";
+  title.append(button);
   item.append(
     element("p", "reason-kind", strong ? "Strong signal" : "Weaker signal"),
-    element("h2", "", flag.title),
+    title,
     element("p", "reason-quote", `\u201c${flag.evidence}\u201d`),
     element("p", "", flag.explanation),
   );
@@ -96,8 +106,9 @@ export function renderResult(message, result) {
   const mixed = strong.length > 0 && weak.length > 0;
   const left = mixed ? strong : flags.filter((_, index) => index % 2 === 0);
   const right = mixed ? weak : flags.filter((_, index) => index % 2 === 1);
-  document.getElementById("reasons-left").replaceChildren(...left.map(reasonItem));
-  document.getElementById("reasons-right").replaceChildren(...right.map(reasonItem));
+  const toItem = (flag) => reasonItem(flag, result.red_flags.indexOf(flag));
+  document.getElementById("reasons-left").replaceChildren(...left.map(toItem));
+  document.getElementById("reasons-right").replaceChildren(...right.map(toItem));
 
   const mlNote = document.getElementById("ml-note");
   mlNote.hidden = !result.ml.raised_band;
@@ -109,6 +120,7 @@ export function renderResult(message, result) {
   document.getElementById("start-view").hidden = true;
   document.getElementById("result-view").hidden = false;
   messageView.scrollTop = 0;
+  startReasons(result.red_flags.length);
   window.scrollTo(0, 0);
   // Tells screen reader users the result, and starts keyboard users at the top of it.
   title.focus({ preventScroll: true });

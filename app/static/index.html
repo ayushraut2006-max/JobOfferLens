@@ -86,7 +86,7 @@
       <p id="scam-types"></p>
     </div>
 
-    <div class="result-columns">
+    <div class="result-columns" id="result-columns">
       <section class="result-card" aria-label="Your message">
         <div id="message-view" tabindex="0" role="region" aria-label="Message with risky words marked"></div>
         <div class="result-actions">
@@ -96,6 +96,7 @@
       </section>
       <ul class="reasons" id="reasons-left" aria-label="Warning signs"></ul>
       <ul class="reasons" id="reasons-right" aria-label="More warning signs"></ul>
+      <svg id="reason-lines" aria-hidden="true"></svg>
     </div>
     <p id="ml-note" hidden>Our text model also found this wording similar to known scam messages. It cannot point to exact words.</p>
 
