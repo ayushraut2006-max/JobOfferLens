@@ -23,6 +23,7 @@
   --blue: #2247c7;
   --red: #b41f2b;
   --yellow: #ffcf5a;
+  --brown: #8a4b00;
   --muted: #4b5876;
   --line: #b3c5ec;
   --nav-height: 4.25rem;
@@ -78,6 +79,10 @@ svg {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .wide-only {
@@ -250,10 +255,6 @@ dialog button {
   color: var(--blue);
 }
 
-.paste-button[hidden] {
-  display: none;
-}
-
 .analyze-button,
 dialog button {
   background: var(--blue);
@@ -271,10 +272,10 @@ dialog button {
   cursor: not-allowed;
 }
 
-#analyze-help,
 #form-status {
+  min-height: 1.5rem;
   margin-top: 0.5rem;
-  color: var(--muted);
+  font-weight: 600;
 }
 
 .samples {
@@ -519,5 +520,243 @@ dialog p {
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
     gap: 2rem;
+  }
+}
+
+/* Result. The band colour fills the top on phones and colours the title on laptops.
+   Red is only for High risk, and no band is green. */
+body[data-band] {
+  --band: var(--navy);
+}
+
+body[data-band="HIGH_RISK"] {
+  --band: var(--red);
+}
+
+body[data-band="SUSPICIOUS_VERIFY"] {
+  --band: var(--brown);
+}
+
+#result-view {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: 0;
+}
+
+.band {
+  padding: 0.5rem 1rem 1.5rem;
+  background: var(--band);
+  color: #ffffff;
+}
+
+/* Short titles are larger, so every title fills the width. */
+#band-title {
+  margin: 0 0 0.5rem;
+  max-width: none;
+  outline: 0;
+  font-size: clamp(2.5rem, calc(145vw / var(--characters)), 26vh);
+}
+
+#band-lead {
+  max-width: 40rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+#scam-types {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.result-card {
+  padding: 1rem;
+  background: var(--surface);
+}
+
+/* Same idea as the message box: the card keeps its size and long messages scroll inside it. */
+#message-view {
+  height: 14rem;
+  overflow-y: auto;
+  font-size: 1.1875rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+mark {
+  padding: 0.1em 0;
+  border-bottom: 3px solid var(--red);
+  background: var(--yellow);
+  color: inherit;
+}
+
+mark.weak {
+  border-bottom: 3px dashed var(--brown);
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+.link-button {
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.primary-button {
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.reasons {
+  padding: 0 1rem;
+  list-style: none;
+}
+
+.reason {
+  margin: 1.25rem 0;
+  padding-top: 0.625rem;
+  border-top: 5px solid var(--red);
+}
+
+.reason.weak {
+  border-top: 5px dashed var(--brown);
+}
+
+.reason-kind {
+  color: var(--red);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.weak .reason-kind {
+  color: var(--brown);
+}
+
+.reason h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.reason-quote {
+  margin: 0.25rem 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+#ml-note {
+  padding: 1rem;
+}
+
+.after-result {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem;
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.after-result h2 {
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+
+.after-result ul {
+  padding-left: 1.25rem;
+}
+
+.after-result li {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 61.99rem) {
+  body[data-band] .site-header {
+    background: var(--band);
+    color: #ffffff;
+  }
+
+  body[data-band] .info-button {
+    border-color: currentColor;
+  }
+
+  body[data-band] .site-footer {
+    max-width: none;
+    padding-top: 1rem;
+    background: var(--navy);
+    color: #c9d6f5;
+  }
+}
+
+@media (min-width: 62rem) {
+  .band {
+    padding: 0.5rem 2.5rem 1.25rem;
+    background: none;
+    color: var(--navy);
+    text-align: center;
+  }
+
+  #band-title {
+    color: var(--band);
+    font-size: min(calc(125vw / var(--characters)), 22vh);
+  }
+
+  #band-lead {
+    margin: 0 auto;
+  }
+
+  .result-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 0 2.5rem 1.5rem;
+  }
+
+  .result-card {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    padding: 1.5rem 1.75rem;
+    border: 2px solid var(--navy);
+  }
+
+  #message-view {
+    font-size: 1.375rem;
+  }
+
+  /* With many warning signs the lists scroll, so the message stays in view beside them. */
+  .reasons {
+    max-height: 21.5rem;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .reason:first-child {
+    margin-top: 0;
+  }
+
+  #ml-note {
+    padding: 0 2.5rem 1.5rem;
+    text-align: center;
+  }
+
+  .after-result {
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+    padding: 2rem 2.5rem;
   }
 }
