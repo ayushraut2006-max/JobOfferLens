@@ -22,7 +22,7 @@ DENIED_AFTER = re.compile(
     r"|^[^.!?;\n]{0,25}\bexempt"
 )
 # "We cover your visa fee"
-THEY_PAY = re.compile(r"\b(?:we|company|employer)(?: will|'ll| shall| also| fully)* (?:cover|bear|sponsor|pay for|reimburse)s?\b[^,]{0,40}$")
+THEY_PAY = re.compile(r"\b(?:we|company|employer)(?: will|'ll| shall| also| fully)* (?:cover|bear|sponsor|pay for|reimburse)s?\b[^,]{0,40}$|\bwe(?: will|'ll| also)* pay(?: the| your| any| all)+$")
 # Part of the job itself: "collecting security deposits from tenants"
 JOB_DUTY = re.compile(r"\b(?:collect|process|record|handl|manag|refund|review|reconcil)\w* (?:the |all |and |any )?(?:(?!your |this )[\w-]+ )?$")
 QUESTION = re.compile(r"\b(?:is|are) there\b|\bdo (?:i|we) (?:need|have)\b|\b(?:should|must|why) (?:i|do i|we)\b|\bwhat (?:is|about)\b")

@@ -66,7 +66,7 @@ TASK = r"(?:tasks?|tiers?|levels?|batch(?:es)?|queues?|orders?|earnings?|commiss
 
 ASKS_FOR_PAYMENT = [
     # "registration and training fee of Rs 500", "Rs 500 joining fee"
-    pattern(r"(?:{AMOUNT} )?(?:\b(?:one-?(?:time|off)|once-off|refundable|small|mandatory) )*\b{FOR}\b(?: (?:and |& |/ ?)?[\w-]+){0,3}? {FEE}\b(?:(?: of| is|:| -)? ?{AMOUNT})?"),
+    pattern(r"(?:(?<!we )(?<!we'll )(?<!we will )\b(?:pay|deposit|remit) (?:the |a |an |your |our )?)?(?:{AMOUNT} )?(?:\b(?:one-?(?:time|off)|once-off|refundable|small|mandatory) )*\b{FOR}\b(?: (?:and |& |/ ?)?[\w-]+){0,3}? {FEE}\b(?:(?: of| is|:| -)? ?{AMOUNT})?"),
     # "pay Rs 500 for the background check", "deposit Rs 2,000 today"
     pattern(rf"(?:(?<=[.!?:,;\n-] )|(?<=\n)|(?<![\s\S])|\b{ASKED} )(?:pay|remit|deposit|transfer|send|submit)(?: (?:us|me|a|an|the|only|just|small|one-time|refundable|initial|amount|sum|of|fee|deposit|total)){{0,4}} {{AMOUNT}}(?! ?(?:per|each|every|an? (?:hour|day|week|month)|/|daily|hourly|weekly|monthly))"),
     # "purchase the starter pack of Rs 999"

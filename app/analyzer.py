@@ -1,16 +1,88 @@
-"""The one place where the rules connect to the API."""
+"""Check one message: can we read it, what warning signs does it have, and what should the user do."""
 
-from app.schemas import AnalysisResult
+import re
+
+from app.input_checks import check_input
+from app.rules import RULES, find_flags
+from app.schemas import AnalysisResult, RedFlag, RiskBand
+from app.text import plain
+
+SCAM_TYPE_OF_RULE = {rule.code: rule.scam_type for rule in RULES}
+
+# The message speaks for an employer, so contact details that do not fit one matter more.
+SPEAKS_FOR_EMPLOYER = re.compile(
+    r"\bhr\b|\bhuman resources?\b|\btalent acquisition\b|\brecruiters?\b|\b(?:recruitment|hiring|onboarding) (?:team|department|manager|desk|office|executive)\b"
+)
+UNUSUAL_CONTACT = {"FREE_EMAIL", "CHAT_ONLY", "ODD_LINK"}
+
+NOT_CHECKED = "We only read the text. We did not check the sender, the company or whether the job exists."
+LINKS_NOT_OPENED = "We did not open any link."
+# What we say when the message could not be checked.
+OUT_OF_SCOPE: dict[RiskBand, tuple[str, str]] = {
+    "UNSUPPORTED_LANGUAGE": (
+        "We only check English messages, so this one was not checked for warning signs.",
+        "Ask someone you trust who reads this language, and do not pay or share codes until you are sure.",
+    ),
+    "TOO_SHORT": (
+        "There is too little text to look for warning signs.",
+        "Paste the whole message, including any payment or contact details.",
+    ),
+    "NOT_JOB_RELATED": (
+        "This does not look like a job message, so we did not look for warning signs. It could still be a scam.",
+        "If it is about a job, paste the part that describes the work or the offer.",
+    ),
+}
+
+# The most urgent advice comes first, and each rule leads to one piece of advice.
+NEXT_STEPS = [
+    ({"SECRET_CODE"}, "Do not share any OTP, PIN, CVV or password. If you already did, call your bank now."),
+    ({"MOVE_MONEY"}, "Do not receive or pass on money, cheques or parcels for anyone. If you already did, call your bank now."),
+    ({"PAY_FIRST", "PAY_TO_UNLOCK", "GOVERNMENT_JOB_FEE", "VISA_FEE"}, "Do not pay anything. If you already paid, call your bank now and keep the payment details."),
+    ({"EARLY_ID"}, "Do not send ID or bank details until you have confirmed the employer yourself."),
+    ({"ODD_LINK"}, "Do not open the link or install the app. Type the company's web address yourself."),
+    ({"GOVERNMENT_JOB_FEE"}, "Look for this vacancy on the department's official website."),
+    ({"VISA_FEE"}, "Ask the embassy or its official visa centre what the real process and fee are."),
+    ({"FREE_EMAIL", "CHAT_ONLY", "NO_INTERVIEW", "URGENCY"}, "Find the company's phone number or careers page yourself, and ask if this job is real."),
+    ({"EASY_PAY", "CLICK_WORK"}, "Stop if you are ever asked to add money, even if small payments arrived first."),
+]
+FIND_THE_JOB = "Look for this job on the company's own website before you reply."
+KEEP_THE_MESSAGE = "Keep a screenshot of the message in case you need to report it."
+IF_THINGS_CHANGE = "Check again if they later ask for money, codes, ID or a quick decision."
 
 
-class ChecksNotReadyError(Exception):
-    """The rules engine has not been connected yet."""
+def scam_types(message: str, flags: list[RedFlag]) -> list[str]:
+    codes = {flag.code for flag in flags}
+    types = [SCAM_TYPE_OF_RULE[code] for code in SCAM_TYPE_OF_RULE if code in codes and SCAM_TYPE_OF_RULE[code]]
+    if codes & UNUSUAL_CONTACT and SPEAKS_FOR_EMPLOYER.search(plain(message)):
+        types.append("recruiter_impersonation")
+    return list(dict.fromkeys(types))
 
 
 def analyze(message: str) -> AnalysisResult:
-    """Check one message. Replace this body with a call to the rules engine.
+    """Check one message. Nothing is stored, and nothing is sent anywhere."""
+    if band := check_input(message):
+        uncertainty, next_step = OUT_OF_SCOPE[band]
+        return AnalysisResult(risk_band=band, uncertainty=[uncertainty], next_steps=[next_step])
 
-    Until then it refuses to answer, because main is deployed to the public site
-    and an invented result could mislead someone.
-    """
-    raise ChecksNotReadyError
+    flags = find_flags(message)
+    codes = {flag.code for flag in flags}
+    if any(flag.severity == "strong" for flag in flags):
+        band = "HIGH_RISK"
+    else:
+        band = "SUSPICIOUS_VERIFY" if flags else "NO_CLEAR_SCAM_SIGNALS"
+
+    uncertainty = [NOT_CHECKED]
+    if "ODD_LINK" in codes:
+        uncertainty.append(LINKS_NOT_OPENED)
+    if band != "HIGH_RISK":
+        uncertainty.append("Some scams begin with an ordinary message and ask for money later.")
+
+    next_steps = [advice for wanted, advice in NEXT_STEPS if codes & wanted] or [FIND_THE_JOB]
+    next_steps.append(KEEP_THE_MESSAGE if band == "HIGH_RISK" else IF_THINGS_CHANGE)
+    return AnalysisResult(
+        risk_band=band,
+        scam_types=scam_types(message, flags),
+        red_flags=flags,
+        uncertainty=uncertainty,
+        next_steps=next_steps,
+    )

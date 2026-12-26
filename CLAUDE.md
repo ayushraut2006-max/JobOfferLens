@@ -24,5 +24,9 @@ against it.
 - Count start and end as Python string positions, with end exclusive: message[start:end] is exactly the
   evidence. The page converts them for JavaScript.
 
+- scam_types uses only these codes: upfront_fee, task_scam, identity_theft, money_mule, government_job,
+  overseas_job, recruiter_impersonation. The page shows them as "possible" types.
+- One strong signal gives HIGH_RISK. Weak signals alone give SUSPICIOUS_VERIFY.
+
 The site has three pages: Screener (check a message), Practice (tap the risky words in sample messages
 and learn why they matter) and Evidence & limitations (data, results and mistakes).
