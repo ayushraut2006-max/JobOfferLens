@@ -620,13 +620,26 @@ mark.weak {
   font-weight: 700;
 }
 
+.reason-track {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem 1rem 0;
+  overflow-x: auto;
+  scroll-padding-left: 1rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+/* Both lists join into one row of cards. */
 .reasons {
-  padding: 0 1rem;
+  display: contents;
   list-style: none;
 }
 
+/* The next card peeks in at the edge, to show that there is more. */
 .reason {
-  margin: 1.25rem 0;
+  flex: 0 0 82%;
+  scroll-snap-align: start;
   padding-top: 0.625rem;
   border-top: 5px solid var(--red);
 }
@@ -655,6 +668,38 @@ mark.weak {
   margin: 0.25rem 0;
   color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+/* Lets the last card slide all the way to the left. */
+.reason-track::after {
+  content: "";
+  flex: 0 0 calc(18% - 1rem);
+}
+
+.reason-pager {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.25rem 1rem 0.5rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.reason-pager p {
+  flex: 1;
+}
+
+.reason-pager button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  color: var(--blue);
+}
+
+.reason-pager [aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
 }
 
 #ml-note {
@@ -739,14 +784,23 @@ mark.weak {
   }
 
   /* With many warning signs the lists scroll, so the message stays in view beside them. */
+  .reason-track {
+    display: contents;
+  }
+
+  .reason-pager {
+    display: none;
+  }
+
   .reasons {
+    display: block;
     max-height: 21.5rem;
     padding: 0;
     overflow-y: auto;
   }
 
-  .reason:first-child {
-    margin-top: 0;
+  .reason + .reason {
+    margin-top: 1.25rem;
   }
 
   #ml-note {

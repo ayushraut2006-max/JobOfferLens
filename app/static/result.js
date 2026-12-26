@@ -99,13 +99,14 @@ export function renderResult(message, result) {
   const messageView = document.getElementById("message-view");
   messageView.replaceChildren(markMessage(message, result.red_flags));
 
-  // Strong signals go on the left and weaker ones on the right. If there is only one kind, share them out.
+  // Strong signals go on the left and weaker ones on the right. If there is only one kind, split it in
+  // half. Phones show the left list and then the right one, so this order works there too.
   const flags = [...result.red_flags].sort((a, b) => a.start - b.start);
   const strong = flags.filter((flag) => flag.severity === "strong");
   const weak = flags.filter((flag) => flag.severity !== "strong");
   const mixed = strong.length > 0 && weak.length > 0;
-  const left = mixed ? strong : flags.filter((_, index) => index % 2 === 0);
-  const right = mixed ? weak : flags.filter((_, index) => index % 2 === 1);
+  const left = mixed ? strong : flags.slice(0, Math.ceil(flags.length / 2));
+  const right = mixed ? weak : flags.slice(Math.ceil(flags.length / 2));
   const toItem = (flag) => reasonItem(flag, result.red_flags.indexOf(flag));
   document.getElementById("reasons-left").replaceChildren(...left.map(toItem));
   document.getElementById("reasons-right").replaceChildren(...right.map(toItem));
