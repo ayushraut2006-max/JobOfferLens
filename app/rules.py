@@ -43,7 +43,7 @@ PIECES = {
     "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|need|want)",
     "BANK_LOGIN": r"(?:(?:net ?banking|internet banking|online banking|bank) (?:login|log-in|password|credentials|username|user ?id|details and password)|net ?banking details)",
     "SECRET": (
-        r"(?:otps?|one[ -]?time (?:password|passcode|code|pin)s?|verification code|(?:upi|atm|card|debit card|credit card|bank) pin|m-?pin|cvv"
+        r"(?:otps?|one[ -]?time (?:password|passcode|code|pin)s?|verification code|(?:\d|four|six)[ -]digit (?:code|pin|number)|(?:upi|atm|card|debit card|credit card|bank) pin|m-?pin|cvv"
         r"|(?:net ?banking|internet banking|online banking|bank|email|card) (?:login|password|credentials|username|user ?id)|net ?banking details"
         r"|your passwords?|seed phrase|recovery phrase|private key|wallet key)"
     ),
@@ -103,7 +103,7 @@ RULES = [
         scam_type="identity_theft",
         patterns=[
             pattern(r"\b{GIVE}\b[^.!?\n]{0,60}?\b{SECRET}\b"),
-            pattern(r"\b{SECRET}\b[^.!?\n]{0,40}?\b(?:share|send|give|tell|forward) (?:it|them|that|this)\b"),
+            pattern(r"\b{SECRET}\b[^.!?\n]{0,40}?\b(?:share|send|give|tell|forward|read(?: out)?) (?:it|them|that|this)\b"),
             # Codes are often typed into an employer's own site, but a bank login never is.
             pattern(r"\b(?:enter|fill|verify|update|log ?in)\b[^.!?\n]{0,40}?\b{BANK_LOGIN}\b|\benter your password (?:and|to) verify\b"),
         ],
@@ -217,7 +217,7 @@ RULES = [
         scam_type=None,
         patterns=[
             pattern(r"\b(?:limited|few|last few|only \d+) (?:seats?|slots?|spots?|places?|openings?|positions?)(?: (?:left|remaining|only|available))?\b"),
-            pattern(r"\b(?:within|in|next) (?:the next )?\d+ ?(?:hours?|hrs?|minutes?|mins?)\b(?! of\b)|\b(?:before|by) (?:tonight|midnight|tomorrow morning|end of (?:the )?day)\b"),
+            pattern(r"\b(?:within|in the next|in next) (?:the next )?\d+ ?(?:hours?|hrs?|minutes?|mins?)\b(?! of\b)|\b(?:before|by) (?:tonight|midnight|tomorrow morning|end of (?:the )?day)\b"),
             pattern(r"\b(?:offer|link|batch|slot|registration|window|group|intake)s? (?:will )?(?:closes?|expires?|ends?|fills?)\b(?: (?:tonight|today|soon|fast|in|at|on|by|tomorrow|this)\b)?"),
             pattern(r"\b(?:hurry(?: up)?|act (?:now|fast)|reply (?:fast|now|immediately)|register (?:now|fast)|today only|avoid cancellation|don't miss (?:this|out|it)|contact (?:\w+ ){0,3}immediately)\b"),
             pattern(r"\b(?:holding|hold|reserve|secure|lose|keep) your (?:place|spot|slot|seat)\b"),
@@ -243,7 +243,7 @@ RULES = [
         explanation="Companies rarely pay strangers for likes, ratings or test bookings. This kind of work is often the first step of a task scam.",
         scam_type="task_scam",
         patterns=[
-            pattern(r"\b(?:like|liking|follow|following|subscribe|subscribing|watch|watching)\b (?:to |and |& |the |a |our |few |some |set |of |on |short |selected |assigned |daily |like |follow |comment ){0,6}(?:[\w-]+ ){0,1}?(?:videos?|clips|posts?|pages?|channels?|reels)\b"),
+            pattern(r"\b(?:like|liking|follow|following|subscribe|subscribing|watch|watching)\b (?:to |and |& |the |a |our |few |some |set |of |on |short |selected |assigned |daily |like |follow |comment |\d+ ){0,6}(?:[\w-]+ ){0,1}?(?:videos?|clips|posts?|pages?|channels?|reels)\b"),
             pattern(r"\b(?:rate|rating|review|reviewing)\b (?:a |our |few |some |selected |assigned |listed |\d+ ){0,3}(?:[\w-]+ ){0,1}?(?:hotels?|products?|listings?|restaurants?|stays?|apps?|items|properties)\b"),
             pattern(r"\b(?:hotel|product|app|restaurant|booking|merchant)[ -](?:rating|review|booking|optimi[sz]ation|task)s? (?:tasks?|work|role|jobs?|program\w*|assistants?|group|assignment)\b"),
             pattern(r"\b(?:sample|test) (?:hotel )?(?:bookings|reservations)\b"),

@@ -84,6 +84,7 @@ def test_paying_to_unlock_tasks(message):
     [
         ("Please share the OTP sent to your phone to confirm the job.", "SECRET_CODE"),
         ("You will receive an OTP from us, please share it.", "SECRET_CODE"),
+        ("Your bank will send a 6 digit code, read it to me for the job.", "SECRET_CODE"),
         ("Send your UPI PIN so we can credit the joining bonus.", "SECRET_CODE"),
         ("Enter your net banking details to open the salary account.", "SECRET_CODE"),
         ("Provide your card number and CVV for the joining bonus.", "SECRET_CODE"),
@@ -139,6 +140,7 @@ def test_no_other_strong_signal(message):
         ("Part time work, earn ₹5,000 per day from your phone.", "EASY_PAY"),
         ("We pay you to like YouTube videos from home.", "CLICK_WORK"),
         ("Get paid when you rate hotels online.", "CLICK_WORK"),
+        ("Get paid daily, just follow 3 insta pages.", "CLICK_WORK"),
         ("Easy job from home: we pay ₹500 per task.", "EASY_PAY"),
         ("Please share your Aadhaar and PAN card for the job.", "EARLY_ID"),
         ("Reply with your bank details for the salary account.", "EARLY_ID"),
@@ -164,6 +166,7 @@ def test_weaker_signals(message, code):
         "We review products for quality before they are shipped.",
         "Take care of testing and gauges.Work closely with the team.",
         "Salary is ₹45,000 per month plus benefits.",
+        "Reminder: your interview is in 2 hours.",
         "Reports must be ready within 24 hours of the visit.",
         "We will never ask you to share your Aadhaar over WhatsApp.",
         "Do not click on bit.ly links sent in our name.",
