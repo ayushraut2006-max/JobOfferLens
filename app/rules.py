@@ -102,7 +102,8 @@ RULES = [
         explanation="No employer needs your OTP, PIN, CVV or bank password. Anyone who has them can take money from your account.",
         scam_type="identity_theft",
         patterns=[
-            pattern(r"\b{GIVE}\b[^.!?\n]{0,60}?\b{SECRET}\b"),
+            # Start at the nearest verb, so "send your Aadhaar, share the OTP" stays two requests.
+            pattern(r"\b{GIVE}\b(?:(?!\b{GIVE}\b)[^.!?\n]){0,60}?\b{SECRET}\b"),
             pattern(r"\b{SECRET}\b[^.!?\n]{0,40}?\b(?:share|send|give|tell|forward|read(?: out)?) (?:it|them|that|this)\b"),
             # Codes are often typed into an employer's own site, but a bank login never is.
             pattern(r"\b(?:enter|fill|verify|update|log ?in)\b[^.!?\n]{0,40}?\b{BANK_LOGIN}\b|\benter your password (?:and|to) verify\b"),

@@ -182,6 +182,14 @@ def test_a_denied_fee_does_not_hide_a_real_one():
     assert [flag.evidence for flag in flags] == ["Please pay ₹1,500 for the training kit"]
 
 
+def test_an_id_request_beside_a_code_request_is_kept():
+    flags = find_flags("For the job, send your Aadhaar and PAN card on WhatsApp, share the OTP you receive.")
+    assert [(flag.code, flag.evidence) for flag in flags if flag.code != "CHAT_ONLY"] == [
+        ("EARLY_ID", "send your Aadhaar and PAN card"),
+        ("SECRET_CODE", "share the OTP"),
+    ]
+
+
 def test_the_same_words_twice_are_marked_in_both_places():
     message = "Registration fee ₹500. I repeat, registration fee ₹500."
     first, second = find_flags(message)
