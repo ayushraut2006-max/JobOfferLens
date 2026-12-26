@@ -1,5 +1,7 @@
 // Shows an analysis. Message text is only ever added as text, never as HTML.
 
+import { startReasons } from "./reasons.js";
+
 const BANDS = {
   HIGH_RISK: {
     title: "High risk",
@@ -36,6 +38,7 @@ function element(tag, className, text) {
 
 // Returns the message as text with <mark> around the evidence. Positions from the API count whole
 // characters, as Python does, so split the same way: JavaScript would count an emoji as two.
+// Each mark lists the flags it belongs to, as positions in the flags array.
 export function markMessage(message, flags) {
   const characters = Array.from(message);
   const valid = flags.filter((flag) => characters.slice(flag.start, flag.end).join("") === flag.evidence);
@@ -51,18 +54,25 @@ export function markMessage(message, flags) {
       output.append(text);
     } else {
       const strong = covering.some((flag) => flag.severity === "strong");
-      output.append(element("mark", strong ? "strong" : "weak", text));
+      const mark = element("mark", strong ? "strong" : "weak", text);
+      mark.dataset.flags = covering.map((flag) => flags.indexOf(flag)).join(" ");
+      output.append(mark);
     }
   }
   return output;
 }
 
-function reasonItem(flag) {
+function reasonItem(flag, index) {
   const strong = flag.severity === "strong";
   const item = element("li", strong ? "reason strong" : "reason weak");
+  item.dataset.flag = index;
+  const title = element("h2");
+  const button = element("button", "", flag.title);
+  button.type = "button";
+  title.append(button);
   item.append(
     element("p", "reason-kind", strong ? "Strong signal" : "Weaker signal"),
-    element("h2", "", flag.title),
+    title,
     element("p", "reason-quote", `\u201c${flag.evidence}\u201d`),
     element("p", "", flag.explanation),
   );
@@ -74,12 +84,42 @@ function fillList(id, lines) {
   document.getElementById(`${id}-section`).hidden = lines.length === 0;
 }
 
+// Lists whichever sections this result has, so new sections get a link without changes here.
+function buildJumpLinks() {
+  const links = [...document.querySelectorAll("#after-result > section:not([hidden])")].map((section) => {
+    const heading = section.querySelector("h2");
+    heading.tabIndex = -1;
+    const link = element("a", "", heading.textContent);
+    link.href = `#${section.id}`;
+    link.addEventListener("click", (event) => {
+      // Scroll without changing the address, so the Back button does not step through sections.
+      event.preventDefault();
+      section.scrollIntoView();
+      heading.focus({ preventScroll: true });
+    });
+    return link;
+  });
+  const nav = document.getElementById("jump-links");
+  nav.replaceChildren(...links);
+  nav.hidden = links.length === 0;
+}
+
+// Once the large title has scrolled under the header, the header shows the result instead.
+new IntersectionObserver(
+  ([title]) => {
+    const passed = !title.isIntersecting && title.boundingClientRect.top < 100;
+    document.body.classList.toggle("title-passed", passed && "band" in document.body.dataset);
+  },
+  { rootMargin: "-64px 0px 0px 0px" },
+).observe(document.getElementById("band-title"));
+
 export function renderResult(message, result) {
   const band = BANDS[result.risk_band];
   const title = document.getElementById("band-title");
   title.textContent = band.title;
   title.style.setProperty("--characters", band.title.length);
   document.getElementById("band-lead").textContent = band.lead;
+  document.getElementById("brand-band").textContent = band.title;
 
   const types = result.scam_types.map((type) => type.replaceAll("_", " ").toLowerCase());
   const typesLine = document.getElementById("scam-types");
@@ -89,35 +129,40 @@ export function renderResult(message, result) {
   const messageView = document.getElementById("message-view");
   messageView.replaceChildren(markMessage(message, result.red_flags));
 
-  // Strong signals go on the left and weaker ones on the right. If there is only one kind, share them out.
+  // Strong signals go on the left and weaker ones on the right. If there is only one kind, split it in
+  // half. Phones show the left list and then the right one, so this order works there too.
   const flags = [...result.red_flags].sort((a, b) => a.start - b.start);
   const strong = flags.filter((flag) => flag.severity === "strong");
   const weak = flags.filter((flag) => flag.severity !== "strong");
   const mixed = strong.length > 0 && weak.length > 0;
-  const left = mixed ? strong : flags.filter((_, index) => index % 2 === 0);
-  const right = mixed ? weak : flags.filter((_, index) => index % 2 === 1);
-  document.getElementById("reasons-left").replaceChildren(...left.map(reasonItem));
-  document.getElementById("reasons-right").replaceChildren(...right.map(reasonItem));
+  const left = mixed ? strong : flags.slice(0, Math.ceil(flags.length / 2));
+  const right = mixed ? weak : flags.slice(Math.ceil(flags.length / 2));
+  const toItem = (flag) => reasonItem(flag, result.red_flags.indexOf(flag));
+  document.getElementById("reasons-left").replaceChildren(...left.map(toItem));
+  document.getElementById("reasons-right").replaceChildren(...right.map(toItem));
 
   const mlNote = document.getElementById("ml-note");
   mlNote.hidden = !result.ml.raised_band;
 
   fillList("next-steps", result.next_steps);
   fillList("uncertainty", result.uncertainty);
+  buildJumpLinks();
 
   document.body.dataset.band = result.risk_band;
   document.getElementById("start-view").hidden = true;
   document.getElementById("result-view").hidden = false;
   messageView.scrollTop = 0;
-  window.scrollTo(0, 0);
+  startReasons(result.red_flags.length);
+  window.scrollTo({ top: 0, behavior: "instant" });
   // Tells screen reader users the result, and starts keyboard users at the top of it.
   title.focus({ preventScroll: true });
 }
 
 export function clearResult() {
   delete document.body.dataset.band;
+  document.body.classList.remove("title-passed");
   document.getElementById("result-view").hidden = true;
   document.getElementById("message-view").replaceChildren();
   document.getElementById("start-view").hidden = false;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }

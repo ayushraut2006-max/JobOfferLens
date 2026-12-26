@@ -13,8 +13,14 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <img src="/static/logo.svg" alt="" width="32" height="32">
-      <span>JobOfferLens</span>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="logo-back" d="M0 0h32v32H0z"/>
+        <path class="logo-text" d="M6 8h16v3H6zM6 14.5h10v3H6zM6 21h13v3H6z"/>
+        <path class="logo-mark" d="M18 13.5h8v5h-8z"/>
+      </svg>
+      <span class="brand-name">JobOfferLens</span>
+      <!-- Repeats the result while its title is scrolled out of view. -->
+      <span class="brand-band" id="brand-band" aria-hidden="true"></span>
     </a>
     <!-- Practice and Evidence become links when those pages exist. -->
     <nav class="main-nav" aria-label="Main">
@@ -86,7 +92,7 @@
       <p id="scam-types"></p>
     </div>
 
-    <div class="result-columns">
+    <div class="result-columns" id="result-columns">
       <section class="result-card" aria-label="Your message">
         <div id="message-view" tabindex="0" role="region" aria-label="Message with risky words marked"></div>
         <div class="result-actions">
@@ -94,12 +100,27 @@
           <button class="primary-button" id="another-button" type="button">Check another</button>
         </div>
       </section>
-      <ul class="reasons" id="reasons-left" aria-label="Warning signs"></ul>
-      <ul class="reasons" id="reasons-right" aria-label="More warning signs"></ul>
+      <!-- One swipeable row on phones; two columns beside the message on laptops. -->
+      <div class="reason-track" id="reason-track">
+        <ul class="reasons" id="reasons-left" aria-label="Warning signs"></ul>
+        <ul class="reasons" id="reasons-right" aria-label="More warning signs"></ul>
+      </div>
+      <div class="reason-pager" id="reason-pager">
+        <p id="reason-count" role="status"></p>
+        <button id="previous-reason" type="button" aria-label="Previous warning sign">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <button id="next-reason" type="button" aria-label="Next warning sign">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <svg id="reason-lines" aria-hidden="true"></svg>
     </div>
     <p id="ml-note" hidden>Our text model also found this wording similar to known scam messages. It cannot point to exact words.</p>
 
-    <div class="after-result">
+    <nav class="jump-links" id="jump-links" aria-label="Result sections"></nav>
+
+    <div class="after-result" id="after-result">
       <section id="next-steps-section">
         <h2>What to do next</h2>
         <ul id="next-steps"></ul>

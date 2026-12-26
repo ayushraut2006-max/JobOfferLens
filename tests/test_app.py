@@ -26,6 +26,7 @@ def test_home_page_has_message_box_and_notice():
         "/static/styles.css",
         "/static/screener.js",
         "/static/result.js",
+        "/static/reasons.js",
         "/static/logo.svg",
         "/static/fonts/anek-latin.woff2",
         "/static/fonts/anek-latin-ext.woff2",
