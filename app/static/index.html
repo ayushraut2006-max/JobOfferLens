@@ -13,8 +13,14 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <img src="/static/logo.svg" alt="" width="32" height="32">
-      <span>JobOfferLens</span>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="logo-back" d="M0 0h32v32H0z"/>
+        <path class="logo-text" d="M6 8h16v3H6zM6 14.5h10v3H6zM6 21h13v3H6z"/>
+        <path class="logo-mark" d="M18 13.5h8v5h-8z"/>
+      </svg>
+      <span class="brand-name">JobOfferLens</span>
+      <!-- Repeats the result while its title is scrolled out of view. -->
+      <span class="brand-band" id="brand-band" aria-hidden="true"></span>
     </a>
     <!-- Practice and Evidence become links when those pages exist. -->
     <nav class="main-nav" aria-label="Main">
@@ -112,7 +118,9 @@
     </div>
     <p id="ml-note" hidden>Our text model also found this wording similar to known scam messages. It cannot point to exact words.</p>
 
-    <div class="after-result">
+    <nav class="jump-links" id="jump-links" aria-label="Result sections"></nav>
+
+    <div class="after-result" id="after-result">
       <section id="next-steps-section">
         <h2>What to do next</h2>
         <ul id="next-steps"></ul>

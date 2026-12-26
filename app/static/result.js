@@ -84,12 +84,42 @@ function fillList(id, lines) {
   document.getElementById(`${id}-section`).hidden = lines.length === 0;
 }
 
+// Lists whichever sections this result has, so new sections get a link without changes here.
+function buildJumpLinks() {
+  const links = [...document.querySelectorAll("#after-result > section:not([hidden])")].map((section) => {
+    const heading = section.querySelector("h2");
+    heading.tabIndex = -1;
+    const link = element("a", "", heading.textContent);
+    link.href = `#${section.id}`;
+    link.addEventListener("click", (event) => {
+      // Scroll without changing the address, so the Back button does not step through sections.
+      event.preventDefault();
+      section.scrollIntoView();
+      heading.focus({ preventScroll: true });
+    });
+    return link;
+  });
+  const nav = document.getElementById("jump-links");
+  nav.replaceChildren(...links);
+  nav.hidden = links.length === 0;
+}
+
+// Once the large title has scrolled under the header, the header shows the result instead.
+new IntersectionObserver(
+  ([title]) => {
+    const passed = !title.isIntersecting && title.boundingClientRect.top < 100;
+    document.body.classList.toggle("title-passed", passed && "band" in document.body.dataset);
+  },
+  { rootMargin: "-64px 0px 0px 0px" },
+).observe(document.getElementById("band-title"));
+
 export function renderResult(message, result) {
   const band = BANDS[result.risk_band];
   const title = document.getElementById("band-title");
   title.textContent = band.title;
   title.style.setProperty("--characters", band.title.length);
   document.getElementById("band-lead").textContent = band.lead;
+  document.getElementById("brand-band").textContent = band.title;
 
   const types = result.scam_types.map((type) => type.replaceAll("_", " ").toLowerCase());
   const typesLine = document.getElementById("scam-types");
@@ -116,21 +146,23 @@ export function renderResult(message, result) {
 
   fillList("next-steps", result.next_steps);
   fillList("uncertainty", result.uncertainty);
+  buildJumpLinks();
 
   document.body.dataset.band = result.risk_band;
   document.getElementById("start-view").hidden = true;
   document.getElementById("result-view").hidden = false;
   messageView.scrollTop = 0;
   startReasons(result.red_flags.length);
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
   // Tells screen reader users the result, and starts keyboard users at the top of it.
   title.focus({ preventScroll: true });
 }
 
 export function clearResult() {
   delete document.body.dataset.band;
+  document.body.classList.remove("title-passed");
   document.getElementById("result-view").hidden = true;
   document.getElementById("message-view").replaceChildren();
   document.getElementById("start-view").hidden = false;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
