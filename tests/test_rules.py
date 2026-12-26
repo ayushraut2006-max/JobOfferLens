@@ -12,6 +12,10 @@ def codes(message):
     return {flag.code for flag in flags}
 
 
+def strong_codes(message):
+    return codes(message) & {flag.code for flag in find_flags(message) if flag.severity == "strong"}
+
+
 @pytest.mark.parametrize(
     "message",
     [
@@ -32,7 +36,7 @@ def codes(message):
     ],
 )
 def test_payment_requests(message):
-    assert codes(message) == {"PAY_FIRST"}
+    assert strong_codes(message) == {"PAY_FIRST"}
 
 
 @pytest.mark.parametrize(
@@ -95,7 +99,7 @@ def test_paying_to_unlock_tasks(message):
     ],
 )
 def test_other_strong_signals(message, code):
-    assert codes(message) == {code}
+    assert strong_codes(message) == {code}
 
 
 @pytest.mark.parametrize(
@@ -121,6 +125,52 @@ def test_no_other_strong_signal(message):
     assert codes(message) == set()
 
 
+@pytest.mark.parametrize(
+    ("message", "code"),
+    [
+        ("Send your resume to hr.amazon.jobs@gmail.com for this role.", "FREE_EMAIL"),
+        ("For the job, contact HR on WhatsApp +91 98765 43210.", "CHAT_ONLY"),
+        ("Join our Telegram group for the job details.", "CHAT_ONLY"),
+        ("You are directly selected for the Data Analyst role.", "NO_INTERVIEW"),
+        ("Joining is on Monday, an interview is not required.", "NO_INTERVIEW"),
+        ("Limited seats for this job.", "URGENCY"),
+        ("Confirm the job offer within 2 hours.", "URGENCY"),
+        ("Part time work, earn ₹5,000 per day from your phone.", "EASY_PAY"),
+        ("We pay you to like YouTube videos from home.", "CLICK_WORK"),
+        ("Get paid when you rate hotels online.", "CLICK_WORK"),
+        ("Please share your Aadhaar and PAN card for the job.", "EARLY_ID"),
+        ("Reply with your bank details for the salary account.", "EARLY_ID"),
+        ("Apply for the job at bit.ly/amazon-job-india", "ODD_LINK"),
+        ("Apply for the job at www.tiktok-workdaily.com/start.", "ODD_LINK"),
+        ("Register for the job at hotelshift.shop today.", "ODD_LINK"),
+        ("Install our job app from this link.", "ODD_LINK"),
+    ],
+)
+def test_weaker_signals(message, code):
+    flags = find_flags(message)
+    assert codes(message) == {code}
+    assert all(flag.severity == "weak" for flag in flags)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Your interview is on 14 March at 11 AM at our Pune office. Please bring your resume and ID proof.",
+        "Please send your resume to careers@infosys.com.",
+        "Apply on our careers page at www.tcs.com/careers or careers.google.com.",
+        "Bring your bank details on your first day so we can set up payroll.",
+        "We review products for quality before they are shipped.",
+        "Take care of testing and gauges.Work closely with the team.",
+        "Salary is ₹45,000 per month plus benefits.",
+        "Reports must be ready within 24 hours of the visit.",
+        "We will never ask you to share your Aadhaar over WhatsApp.",
+        "Do not click on bit.ly links sent in our name.",
+    ],
+)
+def test_ordinary_job_messages_have_no_flags(message):
+    assert codes(message) == set()
+
+
 def test_a_denied_fee_does_not_hide_a_real_one():
     message = "There is no registration fee. Please pay ₹1,500 for the training kit."
     flags = find_flags(message)
@@ -133,7 +183,7 @@ def test_the_same_words_twice_are_marked_in_both_places():
     assert first.start == 0 and second.start == message.rindex("registration")
 
 
-@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay "])
+@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay ", "a-", "a.", "like ", "share pan, ", "x@"])
 def test_a_long_message_is_checked_quickly(piece):
     started = time.perf_counter()
     find_flags((piece * 10_000)[:10_000])

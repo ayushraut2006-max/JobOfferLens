@@ -39,6 +39,7 @@ PIECES = {
         r"|courier|delivery|shipping|interview|appointment|offer letter|placement|consultancy|clearance|medical|id card|badge|screening|installation"
         r"|slot|booking|induction|membership|set-?up|guidance|token)"
     ),
+    "CHAT": r"(?:whats ?app|telegram|signal app|kakaotalk|wechat|line id)",
     "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|need|want)",
     "BANK_LOGIN": r"(?:(?:net ?banking|internet banking|online banking|bank) (?:login|log-in|password|credentials|username|user ?id|details and password)|net ?banking details)",
     "SECRET": (
@@ -47,6 +48,14 @@ PIECES = {
         r"|your passwords?|seed phrase|recovery phrase|private key|wallet key)"
     ),
     "FUNDS": r"(?:payments?|cheques?|checks|funds|money|transfers|cash)",
+    "ID": (
+        r"(?:aadhaa?rs?(?: card| number)?|pan(?: card| number)|pan(?=,| and| &)|passport (?:copy|number|details|scan)|copy of your (?:passport|id|bank passbook)"
+        r"|bank (?:account )?(?:details|number|name|passbook)|ifsc|ssn|social security number|bvn|national id|id (?:card|number|copy)"
+        r"|driving licen[cs]e|cancelled cheque|selfie|tax number)"
+    ),
+    "LINK_START": r"(?<![\w.-])(?:https?://)?",
+    "PATH": r"\b(?:/(?:[\w./?=&%-]*[\w/])?)?",
+    "SITE_WORD": r"(?:job|career|task|work|login|secure|verify|pay|hr|recruit|hiring|hire|offer|onboard|bonus|apply|portal|entry|review|earn|shift|stay|hotel|staff)",
     "FEE": r"(?:fees?|charges?|deposits?)",
 }
 
@@ -65,6 +74,8 @@ ASKS_FOR_PAYMENT = [
     # "a GHS 280 registration payment is required", "the deposit must be made first"
     pattern(r"(?:{AMOUNT} )?(?:(?:first|initial|assigned|small|refundable|registration|entry|starter) ){0,2}\b(?:payment|deposit|fee|charge)(?: of {AMOUNT})? (?:is|are|must be) (?:first |also )?(?:required|requested|needed|made first|paid (?:first|before))\b"),
     pattern(r"\bfees? ?(?:is |of |: ?|- ?)?{AMOUNT}"),
+    pattern(r"\b(?:joining|starter|training|welcome) (?:kit|pack) ?(?:is |of |: ?|- ?)?{AMOUNT}|\b(?:registration|joining|activation) is {AMOUNT}"),
+    pattern(r"\brequires? (?:an? )?(?:[\w-]+ ){0,2}(?:deposit|fee|payment) of {AMOUNT}"),
     pattern(r"{AMOUNT} (?:for|as) (?:the |your |a )?{FOR}\b(?: (?:kit|materials?|certificate|check|card|course|process)\b)?"),
     pattern(r"\b(?:after|once|when) (?:the |your )?(?:payment|deposit|fee)\b(?: (?:is|has been|are))?(?: (?:made|done|paid|confirmed|verified|received|recorded|cleared))?,? (?:you|your|i|we)\b(?: will|'ll)?"),
     # "walk in with resume and fee", "upload the payment receipt to receive your offer letter"
@@ -72,6 +83,11 @@ ASKS_FOR_PAYMENT = [
     pattern(r"\bpayment (?:receipt|proof|screenshot)\b[^.!?\n]{0,40}\b(?:offer|joining|appointment) (?:letter|instructions)"),
 ]
 
+SIMPLE_WORK = re.compile(
+    r"\b(?:simple|easy|basic typing|typing (?:work|jobs?)|copy[ -]paste|no (?:experience|skills?|target|qualification)|from (?:your|home|anywhere|any) ?(?:phone|mobile)?"
+    r"|online tasks?|(?:rate|rating|review|like|liking|follow|watch|subscribe)\w* |part[ -]?time|minutes (?:a|per) day|hotel|clips?)\b"
+)
+PAID_WORK = re.compile(r"\b(?:earn\w*|pay\w*|paid|commissions?|income|salary|bonus|make|get)\b|[\u20b9$\u20ac\u00a3\u20a6\u20b1]")
 GOVERNMENT_JOB = re.compile(
     r"\b(?:(?:govt|government|sarkari|central|state|federal)\.? (?:[\w-]+ ){0,2}(?:jobs?|posts?|recruitment|vacanc(?:y|ies)|services?|department|schemes?)"
     r"|railways? (?:[\w-]+ ){0,4}(?:jobs?|posts?|recruitment|vacanc(?:y|ies))|ssc|upsc|psu|n-power|post office|indian (?:army|navy|air force|railways?))\b"
@@ -89,7 +105,7 @@ RULES = [
             pattern(r"\b{GIVE}\b[^.!?\n]{0,60}?\b{SECRET}\b"),
             pattern(r"\b{SECRET}\b[^.!?\n]{0,40}?\b(?:share|send|give|tell|forward) (?:it|them|that|this)\b"),
             # Codes are often typed into an employer's own site, but a bank login never is.
-            pattern(r"\b(?:enter|fill|verify|update|log ?in (?:using|with))\b[^.!?\n]{0,40}?\b{BANK_LOGIN}\b"),
+            pattern(r"\b(?:enter|fill|verify|update|log ?in)\b[^.!?\n]{0,40}?\b{BANK_LOGIN}\b|\benter your password (?:and|to) verify\b"),
         ],
     ),
     Rule(
@@ -148,6 +164,7 @@ RULES = [
             pattern(rf"\b(?:to|can) {UNLOCK}\b[^.!?\n]{{0,60}}?\b{TASK}\b[^.!?\n]{{0,60}}?\b(?:deposit\w*|recharge|top[ -]?up|pay|add|remit|send|transfer)\b(?:[^.!?\n]{{0,20}}?{{AMOUNT}})?"),
             pattern(rf"{{AMOUNT}}(?: [\w-]+){{0,3}} (?:to|will) {UNLOCK}\b[^.!?\n]{{0,45}}?\b{TASK}\b"),
             pattern(rf"\b{TASK} (?:requires?|needs?) [^.!?\n]{{0,20}}?{{AMOUNT}}(?: (?:deposit|top[ -]?up|recharge))?"),
+            pattern(rf"\b(?:add|put|deposit|transfer) {{AMOUNT}} (?:to|into|in) (?:your|the) (?:task |app |work )?(?:balance|wallet|account)\b(?: to {UNLOCK}(?: it)?)?"),
             pattern(r"\bneed to (?:recharge|top[ -]?up)\b(?: \d[\d,]*)?"),
             pattern(r"\bnegative balance\b|\bbalance is negative\b|\b(?:lucky|combination|combo|merge) (?:merge )?orders?\b|\bvip (?:merchant )?tasks?\b|\bmerchant (?:tasks?|orders?)\b"),
         ],
@@ -159,6 +176,106 @@ RULES = [
         explanation="Real employers pay you. Being asked to pay to get or start a job is one of the clearest signs of a scam, even if the money is called refundable.",
         scam_type="upfront_fee",
         patterns=ASKS_FOR_PAYMENT,
+    ),
+    Rule(
+        code="FREE_EMAIL",
+        severity="weak",
+        title="The recruiter uses a free email address",
+        explanation="Company recruiters normally write from the company's own address. Some small businesses do use free email, so check on the company's website.",
+        scam_type=None,
+        patterns=[pattern(r"[\w.+-]{1,64}@(?:gmail|googlemail|yahoo|ymail|outlook|hotmail|live|rediffmail|aol|icloud|proton|protonmail)\.(?:[a-z]{2,3}\.)?[a-z]{2,3}\b")],
+    ),
+    Rule(
+        code="CHAT_ONLY",
+        severity="weak",
+        title="It moves you to a chat app",
+        explanation="Scammers prefer WhatsApp or Telegram because accounts are easy to open and leave. Ask for a company email address and call the company's listed number.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:contact|message|msg|text|reply|join|add|call|chat|reach|ping|write|send|share|connect|dm|via|through|by|on|to|at|or|/) ?(?:[\w'-]+ ){0,4}?(?:/ ?)?{CHAT}\b(?: (?:only|group|channel|number))?(?:(?: at| on|:)? ?\+?\d[\dx -]{7,14})?"),
+            pattern(r"\b{CHAT}(?: (?:me|us|now|at|on|number))? ?:? ?(?:\+?\d[\dx -]{7,14}|<phone_number>|now\b)"),
+            pattern(r"\b(?:wa\.me|t\.me|chat\.whatsapp\.com)/[\w+/-]+"),
+        ],
+    ),
+    Rule(
+        code="NO_INTERVIEW",
+        severity="weak",
+        title="It offers a job with no interview",
+        explanation="Most employers speak to you before making an offer. An instant offer is often used to rush you into paying or sharing documents.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\bno (?:cv,? |resume,? |experience,? |test,? |exam,? )?(?:or |and )?(?:interviews?|exam(?! fees?))\b(?: (?:is |are )?(?:required|needed|necessary))?"),
+            pattern(r"\binterviews? (?:is |are )?not (?:required|needed|necessary)\b|\bwithout (?:any |an )?(?:interview|exam)\b"),
+            pattern(r"\bdirect(?:ly)? (?:selected|selection|joining|hiring|appointed)\b|\bback ?door (?:entry|job|joining)\b|\bselected without\b"),
+        ],
+    ),
+    Rule(
+        code="URGENCY",
+        severity="weak",
+        title="It rushes you",
+        explanation="Pressure to act quickly leaves you no time to check. A real offer will still be there after you call the company.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:limited|few|last few|only \d+) (?:seats?|slots?|spots?|places?|openings?|positions?)(?: (?:left|remaining|only|available))?\b"),
+            pattern(r"\b(?:within|in|next) (?:the next )?\d+ ?(?:hours?|hrs?|minutes?|mins?)\b(?! of\b)|\b(?:before|by) (?:tonight|midnight|tomorrow morning|end of (?:the )?day)\b"),
+            pattern(r"\b(?:offer|link|batch|slot|registration|window|group|intake)s? (?:will )?(?:closes?|expires?|ends?|fills?)\b(?: (?:tonight|today|soon|fast|in|at|on|by|tomorrow|this)\b)?"),
+            pattern(r"\b(?:hurry(?: up)?|act (?:now|fast)|reply (?:fast|now|immediately)|register (?:now|fast)|today only|avoid cancellation|don't miss (?:this|out|it)|contact (?:\w+ ){0,3}immediately)\b"),
+            pattern(r"\b(?:holding|hold|reserve|secure|lose|keep) your (?:place|spot|slot|seat)\b"),
+        ],
+    ),
+    Rule(
+        code="EASY_PAY",
+        severity="weak",
+        title="It promises good pay for very simple work",
+        explanation="Offers of high daily pay for a few minutes on your phone are a common way to draw people in. Compare the pay with similar jobs.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:earn(?:ing)?s?|make|get|receive|pay(?:ing|s)?|salary|income|commission)\b[^.!?\n]{0,30}?{AMOUNT}(?: ?(?:-|to|and) ?{AMOUNT})?[^.!?\n]{0,12}?(?:\b(?:per|a|an|each|every|for each|for every) |/ ?)(?:day|week|task|review|video|rating|set|booking|batch|like)\b"),
+            pattern(r"\b(?:earn(?:ing)?s?|make|get|pay(?:ing|s)?|salary|income)\b[^.!?\n]{0,30}?{AMOUNT}(?: ?(?:-|to|and) ?{AMOUNT})? (?:daily|weekly)\b"),
+            pattern(r"\bdaily (?:pay|payment|income|earnings?|salary) (?:of |is |up to )*{AMOUNT}|\bearn {AMOUNT}(?: per month| monthly|/month)?"),
+        ],
+        only_with=SIMPLE_WORK,
+    ),
+    Rule(
+        code="CLICK_WORK",
+        severity="weak",
+        title="The work is liking, rating or clicking",
+        explanation="Companies rarely pay strangers for likes, ratings or test bookings. This kind of work is often the first step of a task scam.",
+        scam_type="task_scam",
+        patterns=[
+            pattern(r"\b(?:like|liking|follow|following|subscribe|subscribing|watch|watching)\b (?:to |and |& |the |a |our |few |some |set |of |on |short |selected |assigned |daily |like |follow |comment ){0,6}(?:[\w-]+ ){0,1}?(?:videos?|clips|posts?|pages?|channels?|reels)\b"),
+            pattern(r"\b(?:rate|rating|review|reviewing)\b (?:a |our |few |some |selected |assigned |listed |\d+ ){0,3}(?:[\w-]+ ){0,1}?(?:hotels?|products?|listings?|restaurants?|stays?|apps?|items|properties)\b"),
+            pattern(r"\b(?:hotel|product|app|restaurant|booking|merchant)[ -](?:rating|review|booking|optimi[sz]ation|task)s? (?:tasks?|work|role|jobs?|program\w*|assistants?|group|assignment)\b"),
+            pattern(r"\b(?:sample|test) (?:hotel )?(?:bookings|reservations)\b"),
+            pattern(r"\b(?:stickers?|decals?|logo)\b[^.!?\n]{0,40}?\b(?:your|any) (?:car|vehicle|truck|bike)s?\b|\b(?:drive|driving) (?:around )?with (?:our|a|the)\b[^.!?\n]{0,30}?\b(?:sticker|logo)"),
+        ],
+        only_with=PAID_WORK,
+    ),
+    Rule(
+        code="EARLY_ID",
+        severity="weak",
+        title="It asks for ID or bank details over a message",
+        explanation="Employers collect these after you join, through an official process. In the wrong hands they can be used for loans or accounts in your name.",
+        scam_type="identity_theft",
+        patterns=[
+            pattern(r"\b(?:share|send|submit|provide|give) (?:us |me )?your bank account\b"),
+            pattern(r"\b(?:share|send|submit|provide|upload|give|forward|reply with|confirm|email|whatsapp|fill in)\b[^.!?\n()]{0,70}?\b{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+        ],
+    ),
+    Rule(
+        code="ODD_LINK",
+        severity="weak",
+        title="It uses an unusual link or app",
+        explanation="Short links hide where they go, and long names with dashes often copy real companies. Type the company's web address yourself instead.",
+        scam_type=None,
+        patterns=[
+            pattern(r"{LINK_START}(?:www\.)?(?:bit\.ly|tinyurl\.com|goo\.gl|cutt\.ly|rb\.gy|is\.gd|t\.ly|ow\.ly|shorturl\.at|forms\.gle|docs\.google\.com/forms){PATH}"),
+            pattern(r"{LINK_START}(?:[a-z0-9-]{1,40}\.){0,4}[a-z0-9-]{1,60}\.(?:xyz|icu|buzz|biz|vip|cc){PATH}"),
+            # Adverts often miss a space, as in "gauges.Work closely", so these endings need one more sign.
+            pattern(r"{LINK_START}(?=[a-z0-9.-]{0,80}(?:[-\d]|{SITE_WORD}))(?:[a-z0-9-]{1,40}\.){0,4}[a-z0-9-]{1,60}\.(?:top|club|shop|site|online|click|live|link|store){PATH}"),
+            pattern(r"{LINK_START}(?:[a-z0-9-]{1,40}\.){0,4}(?=[a-z0-9]{1,40}-)(?=[a-z0-9-]{0,60}{SITE_WORD})[a-z0-9-]{1,60}\.(?:(?:com?|org|net)\.)?(?:com|net|org|info|co|in|io|app|my|ng|ph|za|uk|au|nz|ke|gh|ae|pk|ca|us|sg){PATH}"),
+            pattern(r"\b(?:download|install)\b[^.!?\n]{0,40}?\b(?:app\b[^.!?\n]{0,20}?\blink|[\w.-]+\.apk)\b"),
+        ],
     ),
 ]
 
