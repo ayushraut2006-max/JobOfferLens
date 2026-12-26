@@ -70,7 +70,7 @@ function drawPhoneLine(flag, reason) {
   const markY = mark.bottom - 1.5 - area.top;
   const reasonY = reason.getBoundingClientRect().top + 2.5 - area.top;
   // The cards slide under the line, so it always ends where the selected card comes to rest.
-  addPath(`M${markX} ${markY}H7V${reasonY}H16`, reason);
+  addPath(`M${markX} ${markY}H11V${reasonY}H24`, reason);
 }
 
 function draw() {
@@ -117,7 +117,7 @@ function select(flag) {
   draw();
 }
 
-const cardLeft = (reason) => reason.getBoundingClientRect().left - track.getBoundingClientRect().left - 16;
+const cardLeft = (reason) => reason.getBoundingClientRect().left - track.getBoundingClientRect().left - 24;
 
 function slideTo(reason) {
   track.scrollBy({ left: cardLeft(reason), behavior: calmMotion.matches ? "auto" : "smooth" });

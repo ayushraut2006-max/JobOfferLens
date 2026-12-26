@@ -125,14 +125,13 @@ async function analyze(event) {
 
 messageBox.addEventListener("input", updateCount);
 document.getElementById("screener-form").addEventListener("submit", analyze);
-document.getElementById("edit-button").addEventListener("click", () => {
-  clearResult();
-  messageBox.focus();
-});
-document.getElementById("another-button").addEventListener("click", () => {
-  clearResult();
-  setMessage("");
-});
+for (const button of document.querySelectorAll("[data-action]")) {
+  button.addEventListener("click", () => {
+    clearResult();
+    if (button.dataset.action === "another") setMessage("");
+    messageBox.focus();
+  });
+}
 document.getElementById("info-button").addEventListener("click", () => infoDialog.showModal());
 
 // The browser may restore earlier text after a reload.

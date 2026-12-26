@@ -27,11 +27,7 @@
   --muted: #4b5876;
   --line: #b3c5ec;
   --nav-height: 4.25rem;
-  /* Help sections use these, so they also work on a dark background. */
-  --rule: var(--line);
-  --quiet: var(--muted);
-  --accent: var(--blue);
-  --on-accent: #ffffff;
+  --header-height: 3.5rem;
 }
 
 * {
@@ -112,6 +108,7 @@ svg {
   gap: 0.75rem;
   color: inherit;
   font-size: 1.125rem;
+  font-stretch: 110%;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -127,13 +124,25 @@ svg {
 .info-button {
   grid-row: 1 / 3;
   grid-column: 2;
+  display: grid;
+  place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid var(--navy);
-  border-radius: 50%;
+  margin-right: -0.5rem;
+  padding: 0;
   background: none;
   color: inherit;
+}
+
+/* The circle is smaller than the area that can be tapped. */
+.info-button span {
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.9375rem;
   font-weight: 700;
+  line-height: 1.5rem;
 }
 
 /* Phone menu: fixed to the bottom of the screen. */
@@ -355,7 +364,8 @@ dialog::backdrop {
   .site-header {
     display: flex;
     gap: 1.75rem;
-    padding: 0.625rem 2.5rem;
+    height: var(--header-height);
+    padding: 0 2.5rem;
   }
 
   .main-nav {
@@ -389,9 +399,7 @@ dialog::backdrop {
   }
 
   .info-button {
-    width: 2.25rem;
-    height: 2.25rem;
-    margin-left: -1rem;
+    margin-left: -1.5rem;
   }
 
   main {
@@ -447,7 +455,7 @@ dialog::backdrop {
   }
 
   textarea {
-    height: max(9rem, 24vh);
+    height: max(9rem, 29vh);
     font-size: 1.375rem;
   }
 
@@ -479,7 +487,7 @@ dialog::backdrop {
 
   .samples button {
     width: 100%;
-    padding: 0.375rem 0;
+    padding: 0.5rem 0;
     background: none;
     line-height: 1.3;
     text-align: left;
@@ -528,8 +536,7 @@ dialog::backdrop {
   }
 }
 
-/* Result. The band colour fills the top on phones and colours the title on laptops.
-   Red is only for High risk, and no band is green. */
+/* Result. Red is only for High risk, and no band is green. */
 body[data-band] {
   --band: var(--navy);
 }
@@ -543,45 +550,38 @@ body[data-band="SUSPICIOUS_VERIFY"] {
 }
 
 #result-view {
-  display: flex;
-  flex-direction: column;
   max-width: none;
   padding: 0;
 }
 
 .band {
-  padding: 0.5rem 1rem 1.5rem;
+  padding: 1.25rem 1rem 1.5rem;
   background: var(--band);
   color: #ffffff;
 }
 
 /* Short titles are larger, so every title fills the width. */
 #band-title {
-  margin: 0 0 0.5rem;
   max-width: none;
+  margin: 0 0 0.75rem;
   outline: 0;
-  font-size: clamp(2.5rem, calc(145vw / var(--characters)), 26vh);
+  font-size: clamp(2.5rem, calc(172vw / var(--characters)), 9rem);
 }
 
 #band-lead {
   max-width: 40rem;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: 500;
 }
 
-#scam-types {
-  margin-top: 0.5rem;
-  font-weight: 700;
-}
-
+/* The card keeps its size, and long messages scroll inside it. */
 .result-card {
-  padding: 1rem;
+  padding: 1.25rem 1.5rem;
   background: var(--surface);
 }
 
-/* Same idea as the message box: the card keeps its size and long messages scroll inside it. */
 #message-view {
-  height: 14rem;
+  height: 13rem;
   overflow-y: auto;
   font-size: 1.1875rem;
   line-height: 1.8;
@@ -590,244 +590,54 @@ body[data-band="SUSPICIOUS_VERIFY"] {
 }
 
 mark {
-  padding: 0.1em 0;
-  border-bottom: 3px solid var(--red);
+  padding: 0.12em 0.2em;
+  border-bottom: 4px solid var(--red);
   background: var(--yellow);
   color: inherit;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 mark.weak {
-  border-bottom: 3px dashed var(--brown);
+  border-color: var(--brown);
 }
 
-.result-actions {
-  display: flex;
+/* When only one line is shown, the other marks step back. */
+.one-at-a-time mark:not(.active) {
+  border-color: transparent;
+  background: #ffefc0;
+  background-clip: padding-box;
+}
+
+.primary-button {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 0.75rem;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0;
   background: none;
   color: var(--blue);
   font-weight: 700;
+}
+
+[data-action="edit"] {
   text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.primary-button {
-  min-height: 3rem;
-  padding: 0.5rem 1.25rem;
-  background: var(--blue);
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.reason-track {
-  display: flex;
-  gap: 1rem;
-  padding: 1.25rem 1rem 0;
-  overflow-x: auto;
-  scroll-padding-left: 1rem;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-/* Both lists join into one row of cards. */
-.reasons {
-  display: contents;
-  list-style: none;
-}
-
-/* The next card peeks in at the edge, to show that there is more. */
-.reason {
-  flex: 0 0 82%;
-  scroll-snap-align: start;
-  padding-top: 0.625rem;
-  border-top: 5px solid var(--red);
-}
-
-.reason.weak {
-  border-top: 5px dashed var(--brown);
-}
-
-.reason-kind {
-  color: var(--red);
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-
-.weak .reason-kind {
-  color: var(--brown);
-}
-
-.reason h2 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.reason-quote {
-  margin: 0.25rem 0;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-/* Lets the last card slide all the way to the left. */
-.reason-track::after {
-  content: "";
-  flex: 0 0 calc(18% - 1rem);
-}
-
-.reason-pager {
-  display: flex;
-  align-items: center;
-  min-height: 3.5rem;
-  padding: 0.25rem 1rem 0.5rem;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.reason-pager p {
-  flex: 1;
-}
-
-.reason-pager button {
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  background: none;
-  color: var(--blue);
-}
-
-.reason-pager [aria-disabled="true"] {
-  opacity: 0.35;
-  cursor: default;
-}
-
-#ml-note {
-  padding: 1rem;
-}
-
-.after-result {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  background: var(--navy);
-  color: #ffffff;
-}
-
-.help-section {
-  padding: 1.5rem 1rem;
-}
-
-.help-section h2 {
-  font-size: 1.625rem;
-  font-weight: 700;
-}
-
-#next-steps,
-#uncertainty {
-  padding-left: 1.25rem;
-}
-
-#next-steps li,
-#uncertainty li {
-  margin-top: 0.5rem;
-}
-
-@media (max-width: 61.99rem) {
-  body[data-band] .site-header {
-    background: var(--band);
-    color: #ffffff;
-  }
-
-  body[data-band] .info-button {
-    border-color: currentColor;
-  }
-
-  body[data-band] .site-footer {
-    max-width: none;
-    padding-top: 1rem;
-    background: var(--navy);
-    color: #c9d6f5;
-  }
-}
-
-@media (min-width: 62rem) {
-  .band {
-    padding: 0.5rem 2.5rem 1.25rem;
-    background: none;
-    color: var(--navy);
-    text-align: center;
-  }
-
-  #band-title {
-    color: var(--band);
-    font-size: min(calc(125vw / var(--characters)), 22vh);
-  }
-
-  #band-lead {
-    margin: 0 auto;
-  }
-
-  .result-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-    gap: 2.5rem;
-    padding: 0 2.5rem 1.5rem;
-  }
-
-  .result-card {
-    grid-row: 1;
-    grid-column: 2;
-    align-self: start;
-    padding: 1.5rem 1.75rem;
-    border: 2px solid var(--navy);
-  }
-
-  #message-view {
-    font-size: 1.375rem;
-  }
-
-  /* With many warning signs the lists scroll, so the message stays in view beside them. */
-  .reason-track {
-    display: contents;
-  }
-
-  .reason-track::after {
-    display: none;
-  }
-
-  .reason-pager {
-    display: none;
-  }
-
-  .reasons {
-    display: block;
-    max-height: 21.5rem;
-    padding: 0;
-    overflow-y: auto;
-  }
-
-  .reason + .reason {
-    margin-top: 1.25rem;
-  }
-
-  #ml-note {
-    padding: 0 2.5rem 1.5rem;
-    text-align: center;
-  }
-
-  .after-result {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .help-section {
-    padding: 2rem 2.5rem;
-  }
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
 }
 
 /* Lines from each reason to its marked words. */
@@ -853,6 +663,58 @@ mark.weak {
   stroke-dasharray: 6 4;
 }
 
+/* Reasons: a row of cards to swipe. Both lists join into one row. */
+.reason-track {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1.5rem 1.5rem 0;
+  overflow-x: auto;
+  scroll-padding-left: 1.5rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+/* Lets the last card slide all the way to the left. */
+.reason-track::after {
+  content: "";
+  flex: 0 0 calc(12% - 0.75rem);
+}
+
+.reasons {
+  display: contents;
+  padding: 0;
+  list-style: none;
+}
+
+/* The next card peeks in at the edge, to show that there is more. */
+.reason {
+  flex: 0 0 88%;
+  padding-top: 0.875rem;
+  border-top: 5px solid var(--red);
+  scroll-snap-align: start;
+}
+
+.reason.weak {
+  border-top: 5px dashed var(--brown);
+}
+
+.reason-kind {
+  color: var(--red);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.weak .reason-kind {
+  color: var(--brown);
+}
+
+.reason h2 {
+  margin: 0.125rem 0 0.25rem;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .reason button {
   padding: 0;
   background: none;
@@ -864,19 +726,34 @@ mark.weak {
   text-decoration: underline;
 }
 
-mark {
-  cursor: pointer;
+.reason-pager {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.75rem 0.5rem 1.5rem;
+  color: var(--muted);
+  font-weight: 600;
 }
 
-/* When only one line is shown, the other marks and reasons step back. */
-.one-at-a-time mark:not(.active) {
-  background: #ffefc4;
+.reason-pager p {
+  flex: 1;
 }
 
-@media (min-width: 62rem) {
-  .one-at-a-time .reason:not(.active) {
-    border-top-width: 2px;
-  }
+.reason-pager button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  color: var(--blue);
+}
+
+.reason-pager [aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#ml-note {
+  padding: 0 1.5rem 1rem;
 }
 
 /* Header while a result is open. */
@@ -921,10 +798,6 @@ mark {
   color: #ffffff;
 }
 
-.title-passed .info-button {
-  border-color: currentColor;
-}
-
 .title-passed .logo-back {
   fill: #ffffff;
 }
@@ -937,172 +810,66 @@ mark {
   fill: var(--band);
 }
 
-.jump-links {
+/* Help sections. */
+.after-result {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 2rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid #3d4c7c;
-  background: var(--navy);
+  flex-direction: column;
 }
 
-.jump-links a {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: #ffffff;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.jump-links a::after {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: -0.25rem 0 0 0.625rem;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.jump-links a:hover {
-  text-decoration: underline;
+.advice-panel {
+  display: contents;
 }
 
 .help-section {
-  scroll-margin-top: 6rem;
+  padding: 1.5rem 1rem;
+  scroll-margin-top: var(--header-height);
 }
 
-/* Blue does not show up on the dark or coloured areas. */
-.jump-links :focus-visible,
-[data-band] .band :focus-visible,
-.title-passed .site-header :focus-visible {
-  outline-color: var(--yellow);
+.help-section h2 {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .help-section h2:focus {
   outline: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+#next-steps-section {
+  padding-block: 1.75rem;
+  background: var(--navy);
+  color: #ffffff;
 }
 
-@media (max-width: 61.99rem) {
-  /* The band already colours the header here, so the light logo is used from the start. */
-  body[data-band] .logo-back {
-    fill: #ffffff;
-  }
-
-  body[data-band] .logo-text {
-    fill: var(--navy);
-  }
-
-  body[data-band] .logo-mark {
-    fill: var(--band);
-  }
-
-  body[data-band] .site-header :focus-visible {
-    outline-color: var(--yellow);
-  }
-
-  body[data-band] .main-nav :focus-visible {
-    outline-color: var(--blue);
-  }
-}
-
-@media (min-width: 62rem) {
-  .title-passed .main-nav > * {
-    color: #ffffff;
-  }
-
-  .title-passed .main-nav [aria-current] {
-    border-color: #ffffff;
-  }
-
-  .jump-links {
-    justify-content: space-around;
-    padding: 0.5rem 2.5rem;
-  }
-}
-
-/* Help: already paid. */
-#paid-section {
-  background: var(--surface);
-  color: var(--navy);
-}
-
-#paid-section h2 {
-  color: var(--red);
-  line-height: 1.2;
-}
-
+#next-steps,
+#uncertainty,
+.checklist,
 .paid-steps {
-  display: grid;
-  gap: 1.25rem;
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.paid-steps li {
-  padding-top: 0.625rem;
-  border-top: 5px solid var(--red);
+#next-steps li {
+  margin-top: 0.875rem;
 }
 
-.paid-steps h3 {
-  font-size: 1.25rem;
+#next-steps strong {
+  color: var(--yellow);
 }
 
-a.primary-button,
-.outline-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3rem;
-  margin-top: 0.75rem;
-  padding: 0.5rem 1.25rem;
-  font-weight: 700;
-  text-decoration: none;
+#scam-types {
+  margin-top: 1.25rem;
+  color: #c9d6f5;
+  font-size: 0.9375rem;
 }
 
-.outline-button {
-  border: 2px solid var(--blue);
-  background: var(--surface);
-  color: var(--blue);
+#uncertainty strong {
+  font-weight: inherit;
 }
 
-@media (min-width: 62rem) {
-  #paid-section {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: 2.5rem;
-  }
-
-  .paid-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 0;
-  }
-
-  /* A laptop cannot make the call. */
-  .paid-steps .call-link {
-    display: none;
-  }
-
-  .outline-button {
-    display: inline-flex;
-  }
-}
-
-/* Help: checklist. */
-.after-result {
-  --rule: #3d4c7c;
-  --quiet: #c9d6f5;
-  --accent: var(--yellow);
-  --on-accent: var(--navy);
+#uncertainty li {
+  margin-top: 0.5rem;
 }
 
 .section-head {
@@ -1114,148 +881,179 @@ a.primary-button,
 }
 
 .section-head p {
-  color: var(--quiet);
+  color: var(--muted);
 }
 
 .checklist {
-  margin-top: 0.5rem;
-  padding: 0;
-  list-style: none;
+  margin-top: 0.75rem;
 }
 
 .checklist li {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
 }
 
 .checklist label {
   display: flex;
-  gap: 1rem;
-  padding: 0.75rem 0;
+  gap: 1.25rem;
+  padding: 1rem 0;
   font-weight: 400;
   cursor: pointer;
 }
 
 .checklist input {
   flex: none;
+  display: grid;
+  place-items: center;
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
-  accent-color: var(--yellow);
+  border: 2px solid var(--blue);
+  appearance: none;
+  cursor: pointer;
 }
 
-.checklist label:has(:checked) {
-  color: var(--quiet);
+.checklist input:checked {
+  border-color: var(--yellow);
+  background: var(--yellow);
 }
 
-.after-result :focus-visible {
-  outline-color: var(--yellow);
+.checklist input:checked::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.8rem;
+  margin-top: -0.2rem;
+  border: solid var(--navy);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
 }
 
-#paid-section :focus-visible {
-  outline-color: var(--blue);
+.end-actions {
+  display: grid;
+  order: 2;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem 1.5rem;
 }
 
-/* Help: replies. */
+.end-actions .primary-button {
+  width: 100%;
+  min-height: 3.5rem;
+}
+
+/* Already paid. */
+#paid-section h2 {
+  color: var(--red);
+}
+
+.helpline,
+.helpline-note {
+  display: none;
+}
+
+.paid-steps {
+  margin-top: 1rem;
+}
+
+.paid-steps li {
+  padding: 1.125rem 0 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.paid-steps li:last-child {
+  padding-bottom: 0;
+}
+
+.paid-steps h3 {
+  font-size: 1.1875rem;
+}
+
+.call-link,
+.report-link {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.75rem;
+}
+
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--blue);
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Replies. */
 .reply-choices {
-  display: flex;
-  margin: 0.5rem 0 1rem;
-  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 1rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .reply-choices button {
-  min-height: 2.75rem;
+  min-height: 3rem;
   margin-bottom: -1px;
   padding: 0.25rem 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: var(--quiet);
-}
-
-.reply-choices button + button {
-  margin-left: 1.5rem;
+  color: var(--muted);
 }
 
 .reply-choices [aria-pressed="true"] {
-  border-color: var(--accent);
+  border-color: var(--blue);
   color: inherit;
   font-weight: 700;
 }
 
 /* Tall enough for the longest reply, so nothing below it jumps. */
 .reply-text {
-  min-height: 10rem;
-  padding: 1rem 1.25rem;
-  background: var(--surface);
-  color: var(--navy);
+  min-height: 14rem;
+  padding: 1.125rem;
+  background: var(--page);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
-.reply-foot {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+.reply-card .primary-button {
+  width: 100%;
+  min-height: 3.5rem;
   margin-top: 1rem;
 }
 
-.reply-foot p {
-  color: var(--quiet);
-  font-size: 0.9375rem;
+.reply-note {
+  color: var(--muted);
 }
 
-.accent-button {
-  flex: none;
-  min-height: 3rem;
-  padding: 0.5rem 1.5rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
+.reply-note strong {
+  font-weight: inherit;
 }
 
 .copy-status {
   min-height: 1.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   font-weight: 700;
 }
 
 @media (max-width: 24rem) {
   .reply-text {
-    min-height: 13rem;
+    min-height: 18rem;
   }
 }
 
-@media (min-width: 75rem) {
-  .reply-text {
-    min-height: 8.5rem;
-  }
-}
-
-/* Help: share. It sits inside the message card. */
-.share {
-  margin-top: 0.75rem;
-  padding: 0.5rem 0 0;
-  border-top: 2px solid var(--page);
-}
-
-.share h2 {
-  color: var(--muted);
-  font-size: 1rem;
-  font-weight: 400;
-}
-
+/* Share. */
 .share-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
 }
 
-.share .link-button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
-}
-
-.share .copy-status {
-  margin: 0;
+.sheet .share-actions .link-button {
+  justify-content: center;
+  min-height: 3.5rem;
+  border: 2px solid var(--blue);
 }
 
 /* Phones: help rows and the sheet they open. */
@@ -1265,10 +1063,10 @@ a.primary-button,
   gap: 1rem;
   width: 100%;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--page);
   background: var(--surface);
   color: inherit;
-  line-height: 1.3;
+  line-height: 1.35;
   text-align: left;
 }
 
@@ -1283,6 +1081,7 @@ a.primary-button,
 
 .row-note {
   color: var(--muted);
+  font-size: 0.9375rem;
 }
 
 .help-rows svg {
@@ -1301,28 +1100,36 @@ a.primary-button,
   margin: auto auto 0;
   padding: 0;
   border: 0;
-  border-radius: 1.25rem 1.25rem 0 0;
+  border-radius: 1.75rem 1.75rem 0 0;
   color: var(--navy);
 }
 
+.sheet::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 5px;
+  margin: 0.625rem auto 0;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.sheet::backdrop {
+  background: rgb(20 34 75 / 60%);
+}
+
 .sheet .help-section {
-  margin: 0;
-  padding: 1.5rem 1rem;
-  border: 0;
+  padding: 1.25rem 1rem 1.5rem;
 }
 
 /* Leaves room for the close button. */
 .sheet h2 {
   padding-right: 3rem;
-  color: inherit;
-  font-size: 1.625rem;
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 .sheet-close {
   position: absolute;
-  top: 1rem;
+  top: 1.625rem;
   right: 0.5rem;
   width: 2.75rem;
   height: 2.75rem;
@@ -1331,25 +1138,508 @@ a.primary-button,
   color: inherit;
 }
 
-.sheet .reply-text {
-  background: var(--page);
+/* Blue does not show up on the dark or coloured areas. */
+.jump-links :focus-visible,
+.title-passed .site-header :focus-visible {
+  outline-color: var(--yellow);
 }
 
-.sheet .checklist input {
-  accent-color: var(--blue);
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 @media screen and (max-width: 61.99rem) {
+  .samples h2 {
+    color: var(--muted);
+  }
+
+  /* On phones the band colour fills the top of the result from the start. */
+  body[data-band] .site-header {
+    background: var(--band);
+    color: #ffffff;
+  }
+
+  body[data-band] .logo-back {
+    fill: #ffffff;
+  }
+
+  body[data-band] .logo-text {
+    fill: var(--navy);
+  }
+
+  body[data-band] .logo-mark {
+    fill: var(--band);
+  }
+
+  body[data-band] .info-button:focus-visible,
+  body[data-band] .brand:focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  /* These open from the help rows instead. */
   .jump-links,
+  .result-actions,
   .result-card .share,
-  .after-result > .help-section:not(#next-steps-section) {
+  .after-result #checklist-section,
+  .after-result #uncertainty-section,
+  .after-result > #paid-section,
+  .after-result > #replies-section {
     display: none;
   }
 }
 
+/* Laptop: the result fills the first screen, and each kind of help fills one below it. */
 @media (min-width: 62rem) {
-  .help-rows {
+  .help-rows,
+  .end-actions,
+  .reason-pager,
+  .reason-track::after {
     display: none;
+  }
+
+  .first-screen {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--header-height));
+  }
+
+  .band {
+    padding: 0.5rem 2.5rem 1.25rem;
+    background: none;
+    color: var(--navy);
+    text-align: center;
+  }
+
+  #band-title {
+    margin: 0 auto;
+    color: var(--band);
+    font-size: max(5rem, min(calc(136vw / var(--characters)), 50vh - 13rem));
+    line-height: 1.1;
+  }
+
+  #band-lead {
+    margin: 0.25rem auto 0;
+  }
+
+  /* The next screen opens with this advice in large letters. */
+  [data-band="HIGH_RISK"] #band-lead {
+    display: none;
+  }
+
+  .result-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: 3.75rem;
+    padding: 0 2.5rem 1.5rem;
+  }
+
+  .result-card {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    padding: 1.5rem 2rem 0.5rem;
+    border: 2px solid var(--navy);
+  }
+
+  #message-view {
+    height: clamp(8.5rem, 43vh - 8.5rem, 22rem);
+    font-size: 1.375rem;
+    line-height: 1.95;
+  }
+
+  .result-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0 0;
+    border-top: 2px solid var(--page);
+  }
+
+  .share h2 {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .share-actions {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .share .link-button {
+    font-size: inherit;
+  }
+
+  .share .link-button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .share .copy-status {
+    width: 100%;
+    min-height: 1.25rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: right;
+  }
+
+  .reason-track {
+    display: contents;
+  }
+
+  /* With many warning signs the lists scroll, so the message stays in view beside them. */
+  .reasons {
+    display: block;
+    max-height: calc(clamp(8.5rem, 43vh - 8.5rem, 22rem) + 9.5rem);
+    overflow-y: auto;
+  }
+
+  /* A single reason sits lower, level with the text of the message. */
+  .reasons:has(> :only-child) {
+    max-height: none;
+    margin-top: 4.5rem;
+    overflow: visible;
+  }
+
+  #reasons-right:has(> :only-child) {
+    margin-top: 7rem;
+  }
+
+  .reason {
+    padding-top: 0.75rem;
+  }
+
+  .reason + .reason {
+    margin-top: 1.25rem;
+  }
+
+  .reason h2 {
+    font-size: 1.375rem;
+  }
+
+  .one-at-a-time .reason:not(.active) {
+    border-top-width: 2px;
+  }
+
+  #ml-note {
+    padding: 0 2.5rem 1rem;
+    text-align: center;
+  }
+
+  .title-passed .main-nav > * {
+    color: #ffffff;
+  }
+
+  .title-passed .main-nav [aria-current] {
+    border-color: #ffffff;
+  }
+
+  .jump-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: auto;
+    padding: 0.875rem 2.5rem;
+    background: var(--navy);
+  }
+
+  .jump-links a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jump-links a:first-child {
+    color: var(--yellow);
+  }
+
+  .jump-links a:hover {
+    text-decoration: underline;
+  }
+
+  .jump-links a::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0 0 0.75rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .help-section {
+    padding: 0;
+  }
+
+  .advice-panel,
+  .after-result > .help-section {
+    min-height: calc(100vh - var(--header-height));
+    padding: 3rem 4rem;
+  }
+
+  /* Next steps and the question on the left, checks and doubts on the right. */
+  .advice-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-content: center;
+    gap: 2rem 8rem;
+    background: var(--navy);
+    color: #ffffff;
+  }
+
+  .advice-panel .help-section {
+    scroll-margin-top: 40vh;
+  }
+
+  #next-steps-section {
+    grid-area: 1 / 1;
+    padding: 0;
+  }
+
+  #next-steps-section h2 {
+    margin-bottom: 1.5rem;
+    font-size: 2.625rem;
+    line-height: 1.12;
+  }
+
+  #checklist-section {
+    grid-area: 1 / 2;
+  }
+
+  #uncertainty-section {
+    grid-area: 2 / 2;
+    color: #c9d6f5;
+  }
+
+  #uncertainty-section h2 {
+    color: #ffffff;
+    font-size: 1.125rem;
+  }
+
+  .advice-panel .section-head p,
+  .advice-panel label:has(:checked) {
+    color: #c9d6f5;
+  }
+
+  .advice-panel .checklist li {
+    border-color: #3d4c7c;
+  }
+
+  .advice-panel .checklist li:last-child {
+    border-bottom: 1px solid #3d4c7c;
+  }
+
+  .advice-panel .checklist input:not(:checked) {
+    border-color: #8fb0f5;
+  }
+
+  .advice-panel :focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  .after-result > #paid-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4rem;
+    background: var(--surface);
+  }
+
+  #paid-section h2 {
+    max-width: 12em;
+    font-size: 2.375rem;
+    line-height: 1.12;
+  }
+
+  .helpline,
+  .helpline-note {
+    display: block;
+  }
+
+  .helpline {
+    margin: 2.5rem 0 1rem -0.04em;
+    color: var(--red);
+    font-size: min(15.5vw, 14rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.8;
+  }
+
+  .paid-steps {
+    margin: 0;
+  }
+
+  .paid-steps li {
+    padding: 0.75rem 0 1.75rem;
+    border-top: 5px solid var(--red);
+  }
+
+  .paid-steps h3 {
+    font-size: 1.5rem;
+  }
+
+  /* A laptop cannot make the call. */
+  .paid-steps .call-link {
+    display: none;
+  }
+
+  .report-link {
+    width: auto;
+    min-height: 2.75rem;
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  .after-result > #replies-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+
+  #replies-section h2 {
+    font-size: min(5.6vw, 6rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .reply-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 3.5rem;
+  }
+
+  .reply-choices {
+    display: block;
+    margin: 0;
+    border: 0;
+  }
+
+  .reply-choices button {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: 3.75rem;
+    margin: 0;
+    padding: 0.75rem 0 0.25rem;
+    border-bottom: 2px solid var(--line);
+    font-size: 1.25rem;
+    text-align: left;
+  }
+
+  .reply-choices [aria-pressed="true"] {
+    border-bottom: 5px solid var(--blue);
+  }
+
+  /* Joins the chosen reply to the card. */
+  .reply-choices [aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 100%;
+    width: 3.5rem;
+    border-top: 2px solid var(--blue);
+  }
+
+  .reply-card {
+    padding: 2rem 2.125rem 0.75rem;
+    border: 2px solid var(--navy);
+    background: var(--surface);
+  }
+
+  .reply-text {
+    min-height: 13rem;
+    padding: 0;
+    background: none;
+    font-size: 1.375rem;
+    line-height: 1.7;
+  }
+
+  .reply-card .primary-button {
+    width: auto;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+  }
+
+  .reply-card .primary-button svg {
+    display: none;
+  }
+
+  .reply-note {
+    padding-top: 1rem;
+    border-top: 5px dashed var(--blue);
+    color: inherit;
+  }
+
+  .reply-note strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+/* Small laptops: the message card and the reply card need more of the width. */
+@media (min-width: 62rem) and (max-width: 75rem) {
+  .result-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .advice-panel {
+    gap: 2rem 4rem;
+  }
+
+  .reply-text {
+    min-height: 17rem;
+  }
+}
+
+/* Small or short laptops: smaller text, so more of the message shows without scrolling. */
+@media (min-width: 62rem) and (max-width: 75rem), (min-width: 62rem) and (max-height: 45rem) {
+  #message-view {
+    font-size: 1.1875rem;
+    line-height: 1.8;
+  }
+
+  .advice-panel,
+  .after-result > .help-section {
+    padding-block: 1.5rem;
+  }
+
+  .advice-panel {
+    row-gap: 1.25rem;
+  }
+
+  #next-steps-section h2 {
+    margin-bottom: 1rem;
+    font-size: 2.25rem;
+  }
+
+  .advice-panel .checklist label {
+    padding-block: 0.75rem;
   }
 }
 
@@ -1373,6 +1663,7 @@ a.primary-button,
   .reason-pager,
   .jump-links,
   .help-rows,
+  .end-actions,
   #reason-lines,
   .reason-track::after,
   #paid-section,
@@ -1384,10 +1675,14 @@ a.primary-button,
 
   body[data-band] .site-header,
   body[data-band] .band,
+  body[data-band] .first-screen,
   body[data-band] .after-result,
+  body[data-band] .advice-panel,
   body[data-band] .site-footer {
     display: block;
     position: static;
+    height: auto;
+    min-height: 0;
     padding: 0 0 8pt;
     background: none;
     color: var(--navy);
@@ -1399,11 +1694,13 @@ a.primary-button,
   }
 
   #band-title {
+    margin: 0 0 4pt;
     color: var(--band);
     font-size: 30pt;
   }
 
-  #band-lead {
+  body[data-band] #band-lead {
+    display: block;
     margin: 0;
     font-size: 12pt;
   }
@@ -1413,6 +1710,7 @@ a.primary-button,
   .reasons {
     display: block;
     max-height: none;
+    margin: 0 !important;
     padding: 0;
     overflow: visible;
   }
@@ -1426,33 +1724,52 @@ a.primary-button,
     height: auto;
     overflow: visible;
     font-size: 11pt;
-    line-height: 1.6;
+    line-height: 1.7;
   }
 
   mark,
   .one-at-a-time mark:not(.active) {
+    border-bottom: 2pt solid var(--red);
     background: var(--yellow);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 
+  .one-at-a-time mark.weak:not(.active),
+  mark.weak {
+    border-color: var(--brown);
+  }
+
   .reason,
   .reason + .reason {
-    margin-top: 8pt;
+    margin-top: 10pt;
+    padding-top: 4pt;
     break-inside: avoid;
   }
 
   .reason h2,
-  .help-section h2 {
+  #next-steps-section h2,
+  #uncertainty-section h2 {
+    margin: 0;
     font-size: 13pt;
   }
 
-  .help-section {
-    padding: 6pt 0 0;
+  #next-steps-section,
+  #uncertainty-section {
+    padding: 8pt 0 0;
+    background: none;
+    color: var(--navy);
+  }
+
+  #uncertainty-section h2,
+  #next-steps strong,
+  #scam-types {
+    color: var(--navy);
   }
 
   #next-steps li,
-  #uncertainty li {
-    margin-top: 2pt;
+  #uncertainty li,
+  #scam-types {
+    margin-top: 3pt;
   }
 }
