@@ -34,6 +34,9 @@ def has_non_latin_word(text: str) -> bool:
     """Two such letters in a row, so a lone symbol such as a micro sign does not count."""
     previous = False
     for letter in normalise(text):
+        # Vowel signs in Indian scripts sit between letters, so skip them.
+        if unicodedata.category(letter).startswith("M"):
+            continue
         current = letter.isalpha() and not unicodedata.name(letter, "").startswith("LATIN")
         if current and previous:
             return True
@@ -42,8 +45,12 @@ def has_non_latin_word(text: str) -> bool:
 
 
 def is_hinglish(text: str) -> bool:
-    words = set(re.findall(r"[a-z]+", normalise(text).lower()))
-    return bool(words & HINGLISH_WORDS) or len(words & HINGLISH_HINTS) >= 2
+    words = re.findall(r"[a-z]+", normalise(text), re.IGNORECASE)
+    if HINGLISH_WORDS & {word.lower() for word in words}:
+        return True
+    # Short capitals are usually codes, such as SE in "Java SE" or KA for Karnataka.
+    hints = {word.lower() for word in words if not word.isupper()}
+    return len(HINGLISH_HINTS & hints) >= 2
 
 
 @cache
