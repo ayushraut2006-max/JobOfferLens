@@ -13,6 +13,10 @@ SCAM_TYPE_OF_RULE = {rule.code: rule.scam_type for rule in RULES}
 SPEAKS_FOR_EMPLOYER = re.compile(
     r"\bhr\b|\bhuman resources?\b|\btalent acquisition\b|\brecruiters?\b|\b(?:recruitment|hiring|onboarding) (?:team|department|manager|desk|office|executive)\b"
 )
+# Weak signs that ordinary hiring almost never shows. Small businesses do use WhatsApp, free email,
+# daily pay and short deadlines, so those together stay at "verify first".
+SCAM_SIGNS = {"SUDDEN_OFFER", "CLICK_WORK", "ODD_LINK", "LETTER_LINK"}
+EASY_PAY_FOR_A_VAGUE_JOB = {"EASY_PAY", "VAGUE_JOB"}
 UNUSUAL_CONTACT = {"FREE_EMAIL", "CHAT_ONLY", "ODD_LINK"}
 
 NOT_CHECKED = "We only read the text. We did not check the sender, the company or whether the job exists."
@@ -39,15 +43,19 @@ NEXT_STEPS = [
     ({"MOVE_MONEY"}, "Do not receive or pass on money, cheques or parcels for anyone. If you already did, call your bank now."),
     ({"PAY_FIRST", "PAY_TO_UNLOCK", "GOVERNMENT_JOB_FEE", "VISA_FEE"}, "Do not pay anything. If you already paid, call your bank now and keep the payment details."),
     ({"EARLY_ID"}, "Do not send ID or bank details until you have confirmed the employer yourself."),
-    ({"ODD_LINK"}, "Do not open the link or install the app. Type the company's web address yourself."),
+    ({"ODD_LINK", "LETTER_LINK"}, "Do not open the link or install the app. Type the company's web address yourself."),
     ({"GOVERNMENT_JOB_FEE"}, "Look for this vacancy on the department's official website."),
     ({"VISA_FEE"}, "Ask the embassy or its official visa centre what the real process and fee are."),
-    ({"FREE_EMAIL", "CHAT_ONLY", "NO_INTERVIEW", "URGENCY"}, "Find the company's phone number or careers page yourself, and ask if this job is real."),
+    ({"FREE_EMAIL", "CHAT_ONLY", "NO_INTERVIEW", "URGENCY", "SUDDEN_OFFER", "VAGUE_JOB"}, "Find the company's phone number or careers page yourself, and ask if this job is real."),
     ({"EASY_PAY", "CLICK_WORK"}, "Stop if you are ever asked to add money, even if small payments arrived first."),
 ]
 FIND_THE_JOB = "Look for this job on the company's own website before you reply."
 KEEP_THE_MESSAGE = "Keep a screenshot of the message in case you need to report it."
 IF_THINGS_CHANGE = "Check again if they later ask for money, codes, ID or a quick decision."
+
+
+def several_weak_signs_add_up(codes: set[str]) -> bool:
+    return len(codes) >= 2 and bool(codes & SCAM_SIGNS or EASY_PAY_FOR_A_VAGUE_JOB <= codes)
 
 
 def scam_types(message: str, flags: list[RedFlag]) -> list[str]:
@@ -66,14 +74,17 @@ def analyze(message: str) -> AnalysisResult:
 
     flags = find_flags(message)
     codes = {flag.code for flag in flags}
-    if any(flag.severity == "strong" for flag in flags):
+    has_strong_sign = any(flag.severity == "strong" for flag in flags)
+    if has_strong_sign or several_weak_signs_add_up(codes):
         band = "HIGH_RISK"
     else:
         band = "SUSPICIOUS_VERIFY" if flags else "NO_CLEAR_SCAM_SIGNALS"
 
     uncertainty = [NOT_CHECKED]
-    if "ODD_LINK" in codes:
+    if codes & {"ODD_LINK", "LETTER_LINK"}:
         uncertainty.append(LINKS_NOT_OPENED)
+    if band == "HIGH_RISK" and not has_strong_sign:
+        uncertainty.append("No single sign here is strong. The risk is high because several appear together.")
     if band != "HIGH_RISK":
         uncertainty.append("Some scams begin with an ordinary message and ask for money later.")
 

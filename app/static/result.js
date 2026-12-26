@@ -7,7 +7,7 @@ import { showHelpRows } from "./sheet.js";
 const BANDS = {
   HIGH_RISK: {
     title: "High risk",
-    lead: "Strong warning signs were found. Do not pay or share anything until you have checked independently.",
+    lead: "Clear warning signs were found. Do not pay or share anything until you have checked independently.",
     advice: "Do not pay or share anything until you have checked independently",
   },
   SUSPICIOUS_VERIFY: {

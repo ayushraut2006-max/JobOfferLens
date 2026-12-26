@@ -45,6 +45,9 @@ def test_other_topics(message):
         "Need w0rk fr0m h0me? Easy j0b, message me now.",
         "𝗛𝗶𝗿𝗶𝗻𝗴 now for our Pune office, apply today",
         "Your Canada visa is approved. Pay the processing fee of $300 to the agent.",
+        "Your application has passed, you can get 8000RS/ day.",
+        "Drive around with our logo on your car and get $300 every week.",
+        "Need 5 helpers for our site in Nagpur. Rs 700 per day.",
         "Your work permit is ready, deposit ₹20,000 today to collect it.",
     ],
 )
