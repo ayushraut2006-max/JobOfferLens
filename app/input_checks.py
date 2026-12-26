@@ -23,7 +23,8 @@ JOB_WORDS = re.compile(
             r"payroll|timesheets?|joining (?:bonus|fee|kit)|reship\w*",
             r"(?:part|full)[ -]?time(?:rs?)?|wfh|(?:work\w*|earn\w*|typing) (?:from|at) home|home[ -]based|(?:day|night) shift",
             r"data[ -]entry|form[ -]filling|task (?:group|team|platform)|your portfolio|approved your offer",
-            r"joining date|careers?|(?:driv\w+|car|vehicle|truck)\b[^.!?\n]{0,60}\b(?:stickers?|decals?|logo)|(?:stickers?|decals?|logo)\b[^.!?\n]{0,60}\b(?:car|vehicle|truck)",
+            r"joining date|careers?|(?:need|want|looking for) (?:some |any |a )?work|work schedule|(?:this|the|a) position|position (?:as|of|for)",
+            r"(?:driv\w+|car|vehicle|truck)\b[^.!?\n]{0,60}\b(?:stickers?|decals?|logo)|(?:stickers?|decals?|logo)\b[^.!?\n]{0,60}\b(?:car|vehicle|truck)",
             r"for the [\w ,/-]{2,40} (?:role|position|post)|(?:role|post) of",
         ]
     )
@@ -45,6 +46,9 @@ JOB_HINTS = [
         r"placements?",
         r"remote(?:ly)?|from (?:home|your phone|anywhere)",
         r"company",
+        r"opportunit(?:y|ies)|vacant",
+        r"qualifications?|experience",
+        r"interested",
         r"hr",
         r"daily|(?:per|a|each) (?:day|week|month|review|task|hour|shift)|/ ?(?:day|week|month|review|task)|(?:morning |evening |your )?shift",
         r"selected|your profile",

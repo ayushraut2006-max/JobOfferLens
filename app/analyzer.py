@@ -39,10 +39,10 @@ NEXT_STEPS = [
     ({"MOVE_MONEY"}, "Do not receive or pass on money, cheques or parcels for anyone. If you already did, call your bank now."),
     ({"PAY_FIRST", "PAY_TO_UNLOCK", "GOVERNMENT_JOB_FEE", "VISA_FEE"}, "Do not pay anything. If you already paid, call your bank now and keep the payment details."),
     ({"EARLY_ID"}, "Do not send ID or bank details until you have confirmed the employer yourself."),
-    ({"ODD_LINK"}, "Do not open the link or install the app. Type the company's web address yourself."),
+    ({"ODD_LINK", "LETTER_LINK"}, "Do not open the link or install the app. Type the company's web address yourself."),
     ({"GOVERNMENT_JOB_FEE"}, "Look for this vacancy on the department's official website."),
     ({"VISA_FEE"}, "Ask the embassy or its official visa centre what the real process and fee are."),
-    ({"FREE_EMAIL", "CHAT_ONLY", "NO_INTERVIEW", "URGENCY"}, "Find the company's phone number or careers page yourself, and ask if this job is real."),
+    ({"FREE_EMAIL", "CHAT_ONLY", "NO_INTERVIEW", "URGENCY", "SUDDEN_OFFER", "VAGUE_JOB"}, "Find the company's phone number or careers page yourself, and ask if this job is real."),
     ({"EASY_PAY", "CLICK_WORK"}, "Stop if you are ever asked to add money, even if small payments arrived first."),
 ]
 FIND_THE_JOB = "Look for this job on the company's own website before you reply."
@@ -72,7 +72,7 @@ def analyze(message: str) -> AnalysisResult:
         band = "SUSPICIOUS_VERIFY" if flags else "NO_CLEAR_SCAM_SIGNALS"
 
     uncertainty = [NOT_CHECKED]
-    if "ODD_LINK" in codes:
+    if codes & {"ODD_LINK", "LETTER_LINK"}:
         uncertainty.append(LINKS_NOT_OPENED)
     if band != "HIGH_RISK":
         uncertainty.append("Some scams begin with an ordinary message and ask for money later.")

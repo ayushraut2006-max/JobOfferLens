@@ -43,6 +43,8 @@ PIECES = {
         r"|slot|booking|induction|membership|set-?up|guidance|token)"
     ),
     "CHAT": r"(?:wh?ats?[ -]?app|wasap|whats(?=:)|telegram|signal (?:app|on your)|kakaotalk|wechat|line id)",
+    # Work described only by its hours or place, not by a role.
+    "ANY_JOB": r"(?:(?:part|full)[ -]?(?:/ ?|and |or )?(?:part|full)?[ -]?time(?: ?/ ?full[ -]?time)?(?: (?:job|work|employment|staff|team|jobs))?|(?:an |the )?online (?:part[ -]?time )?(?:job|work)|work(?:ing)? (?:from|at) home)",
     "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|need|want)",
     "BANK_LOGIN": r"(?:(?:net ?banking|internet banking|online banking|bank) (?:login|log-in|password|credentials|username|user ?id|details and password)|net ?banking details)",
     "SECRET": (
@@ -253,6 +255,9 @@ RULES = [
             pattern(r"\b(?:like|liking|follow|following|subscribe|subscribing|watch|watching)\b (?:to |and |& |the |a |our |few |some |set |of |on |short |selected |assigned |daily |like |follow |comment |\d+ ){0,6}(?:[\w-]+ ){0,1}?(?:videos?|clips|posts?|pages?|channels?|reels)\b"),
             pattern(r"\b(?:rate|rating|review|reviewing)\b (?:a |our |few |some |selected |assigned |listed |\d+ ){0,3}(?:[\w-]+ ){0,1}?(?:hotels?|products?|listings?|restaurants?|stays?|apps?|items|properties)\b"),
             pattern(r"\b(?:hotel|product|app|restaurant|booking|merchant)[ -](?:rating|review|booking|optimi[sz]ation|task)s? (?:tasks?|work|role|jobs?|program\w*|assistants?|group|assignment)\b"),
+            pattern(r"\b(?:follow|like|liked|subscribe)\b[^.!?\n]{0,60}?\bscreenshots?\b|\bclick (?:on )?['\"]?like\b"),
+            pattern(r"\b(?:virtual|simulated|fake|grab(?:bing)?) orders?\b|\b(?:sales|store|product) rank(?:ing)?\b"),
+            pattern(r"\b(?:car|vehicle|truck|bike)s?\b[^.!?\n]{0,30}?\b(?:stickers?|decals?|logo)\b"),
             pattern(r"\b(?:sample|test) (?:hotel )?(?:bookings|reservations)\b"),
             pattern(r"\b(?:stickers?|decals?|logo)\b[^.!?\n]{0,40}?\b(?:your|any) (?:car|vehicle|truck|bike)s?\b|\b(?:drive|driving) (?:around )?with (?:our|a|the)\b[^.!?\n]{0,30}?\b(?:sticker|logo)"),
         ],
@@ -281,7 +286,50 @@ RULES = [
             # Adverts often miss a space, as in "gauges.Work closely", so these endings need one more sign.
             pattern(r"{LINK_START}(?=[a-z0-9.-]{0,80}(?:[-\d]|{SITE_WORD}))(?:[a-z0-9-]{1,40}\.){0,4}[a-z0-9-]{1,60}\.(?:top|club|shop|site|online|click|live|link|store){PATH}"),
             pattern(r"{LINK_START}(?:[a-z0-9-]{1,40}\.){0,4}(?=[a-z0-9]{1,40}-)(?=[a-z0-9-]{0,60}{SITE_WORD})[a-z0-9-]{1,60}\.(?:(?:com?|org|net)\.)?(?:com|net|org|info|co|in|io|app|my|ng|ph|za|uk|au|nz|ke|gh|ae|pk|ca|us|sg){PATH}"),
+            # A genuine contact is a person, phone or email. Being told to "contact" a bare link is not usual.
+            pattern(r"\b(?:contact|add|consult\w*|message|reach)\b(?: (?:me|us|him|her|here|the|manager|hr|on|at|by|via|more|now|my|link)){0,4} ?:? ?(?:<url>|https?://[\w./?=&%-]{3,120})"),
             pattern(r"\b(?:download|install)\b[^.!?\n]{0,40}?\b(?:app\b[^.!?\n]{0,20}?\blink|[\w.-]+\.apk)\b"),
+        ],
+    ),
+    Rule(
+        code="SUDDEN_OFFER",
+        severity="weak",
+        title="It says you are selected without saying how",
+        explanation="If you did not apply or speak to anyone, a sudden selection is a common opening for a scam. If you did apply, confirm it with the company directly.",
+        scam_type=None,
+        patterns=[
+            # A named role, as in "selected for the role of Analyst", is ordinary hiring wording.
+            pattern(r"\b(?:(?:you (?:are|have been|were)|you've been|u are|on being|been) (?:selected|chosen|hired|approved|accepted)|(?:chose|selected|chosen) you)\b[^.!?\n]{0,20}?\b(?:for|to|as) [^.!?\n]{0,20}?(?:{ANY_JOB}|join our company|(?:a|the|this) (?:job|offer|(?:well[ -]paying|great|good|high[ -]paying) (?:job|opportunity)|job offer))\b"),
+            pattern(r"\b(?:application|applicati0n|cv|resume|review)\b[^.!?\n]{0,40}?\b(?:has|have|was|been|is) (?:been )?(?:approved|passed)\b|\bpassed your (?:job |resume |cv )*application\b"),
+        ],
+    ),
+    Rule(
+        code="VAGUE_JOB",
+        severity="weak",
+        title="It does not say what the work is",
+        explanation="Real job messages name the company, the role and the duties. Offers that only mention a phone, free time or working from home are often scams.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:hiring|recruiting|recruitment|looking for|need|recruit)\b (?:for )?(?:a |an |our |some |new |many |more |\d+ |online |the )*(?:{ANY_JOB}[ -]?)?(?:online )?(?:team|staff|personnel|employees|jobs|homeworkers|people|members)\b(?=[^\n]{0,120}?\b(?:home|online|phone|salary|wages?|daily|easy|simple|earn))"),
+            pattern(r"\b(?:urgent(?:ly)? )?need(?:s|ed)? (?:for|of) (?:\d+ )?(?:workers?|staff|people)\b"),
+            pattern(r"\bwork(?:ing)? (?:from|at|on|on the) home\b[^.!?\n]{0,15}?\b(?:salary|wages?|income)\b(?:[^.!?\n]{0,10}?{PAY})?|\b(?:salary|wages?|income)\b[^.!?\n]{0,10}?{PAY}[^.!?\n]{0,15}?\bwork(?:ing)? (?:from|at) home\b"),
+            pattern(r"\bwork (?:with|by|through|using|on|via) (?:a |your )?(?:mobile|cell|smart)? ?(?:phone|smartphone)\b|\bavailable on your (?:smartphone|mobile phone|phone)\b"),
+            pattern(r"\b(?:only|just|all you|you) need (?:is )?(?:a |an |to use a |your |the )?(?:internet|mobile|cell|smart)? ?(?:and a )?(?:phone|cellphone|smartphone|mobile)\b"),
+            pattern(r"\bno time limit\b|\bnot disturb you|\bnot affect your current (?:job|work)|\bwithout leaving your (?:job|work)|\b(?:in|use) your (?:spare|free) time\b"),
+            pattern(r"\bwant to (?:make|earn) (?:some |extra |more )?money\b|\b(?:make|earn) money (?:at|from) home\b"),
+            pattern(r"\b(?:have|offer(?:ing)?) (?:you )?(?:a |an )?(?:good |easy |simple |online )?(?:part[ -]?time|online) (?:job|work)\b"),
+        ],
+    ),
+    Rule(
+        code="LETTER_LINK",
+        severity="weak",
+        title="It asks you to open a link for a letter or details",
+        explanation="Links to an offer or interview letter are often used to collect your details or install a harmful app. Ask for the letter from the company's own email address.",
+        scam_type=None,
+        patterns=[
+            pattern(r"\b(?:download|open|view|get|collect)\b[^.!?\n]{0,30}?\b(?:letter|contract)\b[^.!?\n]{0,40}?(?:\bclick|\blink\b|<url>|https?:|\[link\])"),
+            pattern(r"\b(?:for|more|further|kindly) (?:more |the |further )*(?:info\w*|details?)\b[^.!?\n]{0,50}?(?:\bclick[ -]?(?:here|<url>|on)|\bopen the link|\bclick the link)"),
+            pattern(r"\bclick (?:here|the link|on the link|this link|to)\b[^.!?\n]{0,40}?\b(?:contact|consult\w*|more info|details|letter|share your details|get)\b"),
         ],
     ),
 ]

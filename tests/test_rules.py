@@ -140,12 +140,21 @@ def test_no_other_strong_signal(message):
         ("Part time work, earn ₹5,000 per day from your phone.", "EASY_PAY"),
         ("We pay you to like YouTube videos from home.", "CLICK_WORK"),
         ("Get paid when you rate hotels online.", "CLICK_WORK"),
+        ("You are selected for a part time job.", "SUDDEN_OFFER"),
+        ("Your job application has been approved.", "SUDDEN_OFFER"),
+        ("I am a manager, we are hiring a team, salary paid monthly.", "VAGUE_JOB"),
+        ("All you need is a mobile phone for this job.", "VAGUE_JOB"),
+        ("Do this work with your phone, no company named.", "VAGUE_JOB"),
+        ("Download your interview letter by clicking on https://example.com/a", "LETTER_LINK"),
+        ("For further details of the job click here.", "LETTER_LINK"),
+        ("I am the hiring manager, contact: https://example.com/hr", "ODD_LINK"),
+        ("Follow the page and send a screenshot to get paid for this job.", "CLICK_WORK"),
         ("Get paid daily, just follow 3 insta pages.", "CLICK_WORK"),
         ("Easy job from home: we pay ₹500 per task.", "EASY_PAY"),
         ("Online job, you can get 5700Rs a day.", "EASY_PAY"),
-        ("Work with your mobile phone, daily salary: 800-3000.", "EASY_PAY"),
+        ("Online job, daily salary: 800-3000.", "EASY_PAY"),
         ("Part time job, wages 800 to 3000 Rs daily.", "EASY_PAY"),
-        ("Work with your mobile phone and easily earn 800-3000GHS for a day.", "EASY_PAY"),
+        ("Online job, easily earn 800-3000GHS for a day.", "EASY_PAY"),
         ("Online job, only 1 hour needed and you can earn $300-$800.", "EASY_PAY"),
         ("Hiring a team, consult on whats: https://example.com/hr", "CHAT_ONLY"),
         ("Please share your Aadhaar and PAN card for the job.", "EARLY_ID"),
@@ -173,6 +182,11 @@ def test_weaker_signals(message, code):
         "Take care of testing and gauges.Work closely with the team.",
         "Salary is ₹45,000 per month plus benefits.",
         "Reminder: your interview is in 2 hours.",
+        "You have been selected for the role of Analyst at our Pune office.",
+        "If you are looking for a great job in a real start-up, apply today.",
+        "You will work on mobile apps with our Android team.",
+        "Contact Meera at reception, or see https://example.com/careers for the job.",
+        "Your offer letter has been emailed to you by the HR team.",
         "Online sales role: earn $50,000 to $200,000 plus benefits.",
         "Online role: we deploy up to 30 times per day.",
         "Reports must be ready within 24 hours of the visit.",
@@ -204,7 +218,7 @@ def test_the_same_words_twice_are_marked_in_both_places():
     assert first.start == 0 and second.start == message.rindex("registration")
 
 
-@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay ", "a-", "a.", "like ", "share pan, ", "x@"])
+@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay ", "a-", "a.", "like ", "hiring team ", "you are selected for ", "salary 500 ", "contact me ", "application ", "work from home ", "share pan, ", "x@"])
 def test_a_long_message_is_checked_quickly(piece):
     started = time.perf_counter()
     find_flags((piece * 10_000)[:10_000])
