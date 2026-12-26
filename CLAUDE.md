@@ -21,3 +21,8 @@ against it.
 - severity is "strong" or "weak". raised_band is true or false.
 - start and end say where the evidence sits in the original message, so the page marks the right words
   when the same phrase appears twice.
+- Count start and end as Python string positions, with end exclusive: message[start:end] is exactly the
+  evidence. The page converts them for JavaScript.
+
+The site has three pages: Screener (check a message), Practice (tap the risky words in sample messages
+and learn why they matter) and Evidence & limitations (data, results and mistakes).
