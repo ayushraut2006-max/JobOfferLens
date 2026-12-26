@@ -1,0 +1,523 @@
+/* Anek Latin, SIL Open Font License: see fonts/OFL.txt. The second file holds the rupee sign. */
+@font-face {
+  font-family: "Anek Latin";
+  src: url("fonts/anek-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anek Latin";
+  src: url("fonts/anek-latin-ext.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+
+:root {
+  --page: #dbe7fb;
+  --surface: #ffffff;
+  --navy: #14224b;
+  --blue: #2247c7;
+  --red: #b41f2b;
+  --yellow: #ffcf5a;
+  --muted: #4b5876;
+  --line: #b3c5ec;
+  --nav-height: 4.25rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  padding-bottom: var(--nav-height);
+  background: var(--page);
+  color: var(--navy);
+  font: 1.0625rem/1.45 "Anek Latin", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wide-only {
+  display: none;
+}
+
+/* Header: stays on screen, so the short notice is always visible. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 0.625rem 1rem;
+  background: var(--page);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.notice {
+  grid-row: 2;
+  padding-left: 2.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.info-button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+/* Phone menu: fixed to the bottom of the screen. */
+.main-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: var(--nav-height);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.main-nav > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-top: 3px solid transparent;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.main-nav [aria-current] {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 10.5vw, 3.5rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.intro {
+  margin: 0.5rem 0 1.25rem;
+}
+
+h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.message-box {
+  padding: 1rem;
+  border: 2px solid var(--navy);
+  background: var(--surface);
+}
+
+.message-box:focus-within {
+  outline: 2px solid var(--blue);
+}
+
+label {
+  font-weight: 700;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1875rem;
+  /* The card keeps its size: long messages scroll inside it. */
+  overflow-y: auto;
+  resize: none;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.message-foot {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.too-long {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.paste-button,
+.analyze-button,
+dialog button {
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.paste-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--page);
+  color: var(--blue);
+}
+
+.paste-button[hidden] {
+  display: none;
+}
+
+.analyze-button,
+dialog button {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.analyze-button {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.analyze-button:disabled {
+  background: #c3cde3;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+#analyze-help,
+#form-status {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.samples {
+  margin-top: 1rem;
+}
+
+.samples ul {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.375rem -1rem 0;
+  padding: 0.25rem 1rem;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.samples button {
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: inherit;
+  white-space: nowrap;
+}
+
+.samples button span,
+.preview {
+  display: none;
+}
+
+.site-footer {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem 1.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+dialog {
+  max-width: min(30rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 2px solid var(--navy);
+  color: var(--navy);
+}
+
+dialog::backdrop {
+  background: rgb(20 34 75 / 60%);
+}
+
+dialog h2 {
+  font-size: 1.5rem;
+}
+
+dialog p {
+  margin: 0.75rem 0;
+}
+
+/* Laptop: message in the middle, samples on the left, explanation on the right. */
+@media (min-width: 62rem) {
+  body {
+    padding-bottom: 0;
+  }
+
+  .wide-only {
+    display: inline;
+  }
+
+  .narrow-only,
+  .intro {
+    display: none;
+  }
+
+  .site-header {
+    display: flex;
+    gap: 1.75rem;
+    padding: 0.625rem 2.5rem;
+  }
+
+  .main-nav {
+    position: static;
+    display: flex;
+    gap: 1.75rem;
+    height: auto;
+    border: 0;
+    background: none;
+  }
+
+  .main-nav > * {
+    display: block;
+    border-top: 0;
+    border-bottom: 3px solid transparent;
+    font-size: 1rem;
+  }
+
+  .main-nav [aria-current] {
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+
+  .main-nav svg {
+    display: none;
+  }
+
+  .notice {
+    margin-left: auto;
+    padding: 0;
+  }
+
+  .info-button {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: -1rem;
+  }
+
+  main {
+    max-width: 90rem;
+    padding: 1rem 2.5rem 1.5rem;
+  }
+
+  h1 {
+    max-width: 12em;
+    margin: 0 auto 1.5rem;
+    font-size: min(6.4vw, 11.5vh, 6rem);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .samples,
+  .composer,
+  .preview {
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .samples {
+    grid-column: 1;
+  }
+
+  .composer {
+    grid-column: 2;
+  }
+
+  .preview {
+    display: block;
+    grid-column: 3;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .composer form {
+    position: relative;
+  }
+
+  .message-box {
+    padding: 1.5rem 1.75rem;
+  }
+
+  textarea {
+    height: max(9rem, 24vh);
+    font-size: 1.375rem;
+  }
+
+  /* Leaves room for the Analyze button, which sits inside the box here. */
+  .message-foot {
+    padding-right: 11.75rem;
+  }
+
+  .analyze-button {
+    position: absolute;
+    right: calc(1.75rem + 2px);
+    bottom: calc(1.5rem + 2px);
+    width: 11rem;
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  .samples ul {
+    display: block;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .samples li,
+  .preview h3 {
+    border-top: 2px solid var(--line);
+  }
+
+  .samples button {
+    width: 100%;
+    padding: 0.375rem 0;
+    background: none;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .samples button strong {
+    display: block;
+    color: var(--blue);
+  }
+
+  .samples button:hover strong {
+    text-decoration: underline;
+  }
+
+  .samples button span {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    text-overflow: ellipsis;
+  }
+
+  .preview h3 {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .preview h2 + h3 {
+    margin-top: 0.5rem;
+  }
+
+  .site-footer {
+    max-width: none;
+    padding: 1rem 2.5rem;
+    background: var(--navy);
+    color: #c9d6f5;
+  }
+}
+
+/* Small laptops: give the message box more of the width, so its buttons fit side by side. */
+@media (min-width: 62rem) and (max-width: 75rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
