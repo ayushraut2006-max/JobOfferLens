@@ -8,7 +8,7 @@
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/styles.css">
-  <script src="/static/screener.js" defer></script>
+  <script src="/static/screener.js" type="module"></script>
 </head>
 <body>
   <header class="site-header">
@@ -35,7 +35,7 @@
     <button class="info-button" id="info-button" type="button" aria-label="About this tool" aria-haspopup="dialog">i</button>
   </header>
 
-  <main>
+  <main id="start-view">
     <h1>Check a job message before you reply</h1>
     <p class="intro">See which words raise concern and what to do next.</p>
 
@@ -57,10 +57,8 @@
               </button>
             </div>
           </div>
-          <!-- Enabled in the next step, when the analyze endpoint exists. -->
-          <button class="analyze-button" type="submit" disabled aria-describedby="analyze-help">Analyze message</button>
+          <button class="analyze-button" id="analyze-button" type="submit">Analyze message</button>
         </form>
-        <p id="analyze-help">Checking messages is not available yet.</p>
         <p id="form-status" role="status"></p>
       </section>
 
@@ -77,6 +75,38 @@
         <p>We cannot check the sender, the company or the links.</p>
         <h3>What to do next</h3>
         <p>Simple steps before you reply or pay.</p>
+      </section>
+    </div>
+  </main>
+
+  <main id="result-view" hidden>
+    <div class="band">
+      <h1 id="band-title" tabindex="-1"></h1>
+      <p id="band-lead"></p>
+      <p id="scam-types"></p>
+    </div>
+
+    <div class="result-columns">
+      <section class="result-card" aria-label="Your message">
+        <div id="message-view" tabindex="0" role="region" aria-label="Message with risky words marked"></div>
+        <div class="result-actions">
+          <button class="link-button" id="edit-button" type="button">Edit message</button>
+          <button class="primary-button" id="another-button" type="button">Check another</button>
+        </div>
+      </section>
+      <ul class="reasons" id="reasons-left" aria-label="Warning signs"></ul>
+      <ul class="reasons" id="reasons-right" aria-label="More warning signs"></ul>
+    </div>
+    <p id="ml-note" hidden>Our text model also found this wording similar to known scam messages. It cannot point to exact words.</p>
+
+    <div class="after-result">
+      <section id="next-steps-section">
+        <h2>What to do next</h2>
+        <ul id="next-steps"></ul>
+      </section>
+      <section id="uncertainty-section">
+        <h2>What we could not verify</h2>
+        <ul id="uncertainty"></ul>
       </section>
     </div>
   </main>

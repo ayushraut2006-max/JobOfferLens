@@ -1,0 +1,123 @@
+// Shows an analysis. Message text is only ever added as text, never as HTML.
+
+const BANDS = {
+  HIGH_RISK: {
+    title: "High risk",
+    lead: "Strong warning signs were found. Do not pay or share anything until you have checked independently.",
+  },
+  SUSPICIOUS_VERIFY: {
+    title: "Verify first",
+    lead: "Some warning signs were found. Check the employer yourself before you reply or share anything.",
+  },
+  NO_CLEAR_SCAM_SIGNALS: {
+    title: "No clear scam signals",
+    lead: "We found no clear warning signs. This does not prove that the job is real.",
+  },
+  NOT_JOB_RELATED: {
+    title: "Not a job message",
+    lead: "This tool only checks job messages, so we did not look for scam signs here.",
+  },
+  UNSUPPORTED_LANGUAGE: {
+    title: "English only",
+    lead: "We can only check messages written in English, so this one was not checked.",
+  },
+  TOO_SHORT: {
+    title: "Too short to check",
+    lead: "There is not enough text to check. Paste the full message if you have it.",
+  },
+};
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Returns the message as text with <mark> around the evidence. Positions from the API count whole
+// characters, as Python does, so split the same way: JavaScript would count an emoji as two.
+export function markMessage(message, flags) {
+  const characters = Array.from(message);
+  const valid = flags.filter((flag) => characters.slice(flag.start, flag.end).join("") === flag.evidence);
+  // Cutting at every start and end handles phrases that overlap.
+  const cuts = [...new Set([0, characters.length, ...valid.flatMap((flag) => [flag.start, flag.end])])]
+    .sort((a, b) => a - b);
+
+  const output = document.createDocumentFragment();
+  for (let i = 0; i < cuts.length - 1; i += 1) {
+    const text = characters.slice(cuts[i], cuts[i + 1]).join("");
+    const covering = valid.filter((flag) => flag.start <= cuts[i] && flag.end >= cuts[i + 1]);
+    if (covering.length === 0) {
+      output.append(text);
+    } else {
+      const strong = covering.some((flag) => flag.severity === "strong");
+      output.append(element("mark", strong ? "strong" : "weak", text));
+    }
+  }
+  return output;
+}
+
+function reasonItem(flag) {
+  const strong = flag.severity === "strong";
+  const item = element("li", strong ? "reason strong" : "reason weak");
+  item.append(
+    element("p", "reason-kind", strong ? "Strong signal" : "Weaker signal"),
+    element("h2", "", flag.title),
+    element("p", "reason-quote", `\u201c${flag.evidence}\u201d`),
+    element("p", "", flag.explanation),
+  );
+  return item;
+}
+
+function fillList(id, lines) {
+  document.getElementById(id).replaceChildren(...lines.map((line) => element("li", "", line)));
+  document.getElementById(`${id}-section`).hidden = lines.length === 0;
+}
+
+export function renderResult(message, result) {
+  const band = BANDS[result.risk_band];
+  const title = document.getElementById("band-title");
+  title.textContent = band.title;
+  title.style.setProperty("--characters", band.title.length);
+  document.getElementById("band-lead").textContent = band.lead;
+
+  const types = result.scam_types.map((type) => type.replaceAll("_", " ").toLowerCase());
+  const typesLine = document.getElementById("scam-types");
+  typesLine.textContent = `Possible scam type: ${types.join(", ")}`;
+  typesLine.hidden = types.length === 0;
+
+  const messageView = document.getElementById("message-view");
+  messageView.replaceChildren(markMessage(message, result.red_flags));
+
+  // Strong signals go on the left and weaker ones on the right. If there is only one kind, share them out.
+  const flags = [...result.red_flags].sort((a, b) => a.start - b.start);
+  const strong = flags.filter((flag) => flag.severity === "strong");
+  const weak = flags.filter((flag) => flag.severity !== "strong");
+  const mixed = strong.length > 0 && weak.length > 0;
+  const left = mixed ? strong : flags.filter((_, index) => index % 2 === 0);
+  const right = mixed ? weak : flags.filter((_, index) => index % 2 === 1);
+  document.getElementById("reasons-left").replaceChildren(...left.map(reasonItem));
+  document.getElementById("reasons-right").replaceChildren(...right.map(reasonItem));
+
+  const mlNote = document.getElementById("ml-note");
+  mlNote.hidden = !result.ml.raised_band;
+
+  fillList("next-steps", result.next_steps);
+  fillList("uncertainty", result.uncertainty);
+
+  document.body.dataset.band = result.risk_band;
+  document.getElementById("start-view").hidden = true;
+  document.getElementById("result-view").hidden = false;
+  messageView.scrollTop = 0;
+  window.scrollTo(0, 0);
+  // Tells screen reader users the result, and starts keyboard users at the top of it.
+  title.focus({ preventScroll: true });
+}
+
+export function clearResult() {
+  delete document.body.dataset.band;
+  document.getElementById("result-view").hidden = true;
+  document.getElementById("message-view").replaceChildren();
+  document.getElementById("start-view").hidden = false;
+  window.scrollTo(0, 0);
+}

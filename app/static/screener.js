@@ -1,4 +1,4 @@
-"use strict";
+import { clearResult, renderResult } from "./result.js";
 
 const MAX_LENGTH = 10000;
 
@@ -29,8 +29,11 @@ const SAMPLES = [
 const messageBox = document.getElementById("message");
 const messageCount = document.getElementById("message-count");
 const pasteButton = document.getElementById("paste-button");
+const analyzeButton = document.getElementById("analyze-button");
 const formStatus = document.getElementById("form-status");
 const infoDialog = document.getElementById("info-dialog");
+
+let checking = false;
 
 function updateCount() {
   // Count whole characters, as Python does, so an emoji counts once here too.
@@ -44,6 +47,7 @@ function updateCount() {
 }
 
 function setMessage(text) {
+  if (checking) return;
   messageBox.value = text;
   updateCount();
   messageBox.focus();
@@ -79,8 +83,56 @@ if (navigator.clipboard?.readText) {
   });
 }
 
+function setChecking(value) {
+  checking = value;
+  // The text must not change while it is being checked, or the marks would not match it.
+  messageBox.readOnly = value;
+  analyzeButton.disabled = value;
+  analyzeButton.textContent = value ? "Checking..." : "Analyze message";
+}
+
+async function analyze(event) {
+  event.preventDefault();
+  if (checking) return;
+  const message = messageBox.value;
+  if (!message.trim()) {
+    formStatus.textContent = "Please paste a message first.";
+    messageBox.focus();
+    return;
+  }
+
+  setChecking(true);
+  formStatus.textContent = "";
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const body = await response.json();
+    if (response.ok) {
+      renderResult(message, body);
+    } else {
+      formStatus.textContent = body.error ?? "Something went wrong. Please try again.";
+    }
+  } catch {
+    formStatus.textContent = "We could not check the message. Check your connection and try again.";
+  } finally {
+    setChecking(false);
+  }
+}
+
 messageBox.addEventListener("input", updateCount);
-document.getElementById("screener-form").addEventListener("submit", (event) => event.preventDefault());
+document.getElementById("screener-form").addEventListener("submit", analyze);
+document.getElementById("edit-button").addEventListener("click", () => {
+  clearResult();
+  messageBox.focus();
+});
+document.getElementById("another-button").addEventListener("click", () => {
+  clearResult();
+  setMessage("");
+});
 document.getElementById("info-button").addEventListener("click", () => infoDialog.showModal());
 
 // The browser may restore earlier text after a reload.
