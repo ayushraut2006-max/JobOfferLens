@@ -99,6 +99,20 @@
           <button class="link-button" id="edit-button" type="button">Edit message</button>
           <button class="primary-button" id="another-button" type="button">Check another</button>
         </div>
+        <section class="help-section share" id="share-section">
+          <h2>Show this to someone you trust</h2>
+          <div class="share-actions">
+            <button class="link-button" id="copy-summary" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg>
+              Copy summary
+            </button>
+            <button class="link-button" id="save-pdf" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
+              Save as PDF
+            </button>
+          </div>
+          <p class="copy-status" role="status"></p>
+        </section>
       </section>
       <!-- One swipeable row on phones; two columns beside the message on laptops. -->
       <div class="reason-track" id="reason-track">
@@ -121,20 +135,101 @@
     <nav class="jump-links" id="jump-links" aria-label="Result sections"></nav>
 
     <div class="after-result" id="after-result">
-      <section id="next-steps-section">
+      <section class="help-section" id="paid-section">
+        <h2>Already paid or shared something?</h2>
+        <ol class="paid-steps">
+          <li>
+            <h3>1. Call 1930 now</h3>
+            <p>India's national cybercrime helpline. Keep the amount, date and transaction ID ready.</p>
+            <a class="primary-button call-link" href="tel:1930">Call 1930</a>
+          </li>
+          <li>
+            <h3>2. Tell your bank</h3>
+            <p>Ask them to block the payment, card or account. Use the number on your card or in your bank's app.</p>
+          </li>
+          <li>
+            <h3>3. Report it online</h3>
+            <p>Keep your screenshots. You will need them.</p>
+            <a class="outline-button" href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">Open cybercrime.gov.in</a>
+          </li>
+        </ol>
+      </section>
+      <section class="help-section" id="next-steps-section">
         <h2>What to do next</h2>
         <ul id="next-steps"></ul>
       </section>
-      <section id="uncertainty-section">
+      <section class="help-section" id="checklist-section">
+        <div class="section-head">
+          <h2>Check it yourself</h2>
+          <p id="checklist-count" role="status">0 of 4 done</p>
+        </div>
+        <ul class="checklist" id="checklist">
+          <li><label><input type="checkbox" autocomplete="off"> Find the company's website yourself. Do not use links from the message.</label></li>
+          <li><label><input type="checkbox" autocomplete="off"> Look for this job on its official careers page.</label></li>
+          <li><label><input type="checkbox" autocomplete="off"> Call the number on that website, not the one in the message.</label></li>
+          <li><label><input type="checkbox" autocomplete="off"> Ask for the offer from a company email address.</label></li>
+        </ul>
+      </section>
+      <section class="help-section" id="replies-section">
+        <h2>Not sure what to reply?</h2>
+        <div class="reply-choices" id="reply-choices" role="group" aria-label="Choose a reply">
+          <button type="button" data-reply="proof" aria-pressed="true">Ask for proof</button>
+          <button type="button" data-reply="refuse" aria-pressed="false">Refuse to pay</button>
+          <button type="button" data-reply="decline" aria-pressed="false">Say no</button>
+        </div>
+        <p class="reply-text" id="reply-text" aria-live="polite"></p>
+        <div class="reply-foot">
+          <button class="accent-button" id="copy-reply" type="button">Copy reply</button>
+          <p>You do not have to reply. You can also block the sender.</p>
+        </div>
+        <p class="copy-status" role="status"></p>
+      </section>
+      <section class="help-section" id="uncertainty-section">
         <h2>What we could not verify</h2>
         <ul id="uncertainty"></ul>
       </section>
+    </div>
+
+    <!-- Phones only: opens the sections above in a sheet. -->
+    <div class="help-rows" id="help-rows">
+      <button type="button" data-section="paid-section" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 2a13 13 0 0 0 5.500 5.500L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+        <span><strong>Already paid or shared something?</strong><span class="row-note">Three steps to take right now</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button type="button" data-section="checklist-section" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>
+        <span><strong>Check it yourself</strong><span class="row-note" id="checklist-note">0 of 4 done</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button type="button" data-section="replies-section" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/></svg>
+        <span><strong>Not sure what to reply?</strong><span class="row-note">Three replies ready to copy</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button type="button" data-section="share-section" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
+        <span><strong>Show this to someone you trust</strong><span class="row-note">Copy a summary or save as PDF</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button type="button" data-section="uncertainty-section" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        <span><strong>What we could not verify</strong><span class="row-note">The sender, the company and the job</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
     </div>
   </main>
 
   <footer class="site-footer">
     <p>Pattern-based risk screening only: not proof of fraud, not a legal finding, and not an accusation. Messages are not stored.</p>
   </footer>
+
+  <dialog class="sheet" id="sheet">
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <div id="sheet-body"></div>
+  </dialog>
 
   <dialog id="info-dialog" aria-labelledby="info-title">
     <h2 id="info-title">About this tool</h2>

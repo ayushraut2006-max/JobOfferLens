@@ -26,6 +26,8 @@ def test_home_page_has_message_box_and_notice():
         "/static/styles.css",
         "/static/screener.js",
         "/static/result.js",
+        "/static/help.js",
+        "/static/sheet.js",
         "/static/reasons.js",
         "/static/logo.svg",
         "/static/fonts/anek-latin.woff2",
@@ -43,3 +45,9 @@ def test_page_files_are_served(path):
 )
 def test_project_files_are_not_public(path):
     assert client.get(path).status_code == 404
+
+
+def test_help_gives_the_official_ways_to_report_fraud():
+    page = client.get("/").text
+    assert 'href="tel:1930"' in page
+    assert 'href="https://cybercrime.gov.in"' in page

@@ -1,6 +1,8 @@
 // Shows an analysis. Message text is only ever added as text, never as HTML.
 
+import { showHelp } from "./help.js";
 import { startReasons } from "./reasons.js";
+import { showHelpRows } from "./sheet.js";
 
 const BANDS = {
   HIGH_RISK: {
@@ -146,7 +148,9 @@ export function renderResult(message, result) {
 
   fillList("next-steps", result.next_steps);
   fillList("uncertainty", result.uncertainty);
+  showHelp(band, result);
   buildJumpLinks();
+  showHelpRows();
 
   document.body.dataset.band = result.risk_band;
   document.getElementById("start-view").hidden = true;
