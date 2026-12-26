@@ -74,6 +74,53 @@ def test_paying_to_unlock_tasks(message):
     assert "PAY_TO_UNLOCK" in codes(message)
 
 
+@pytest.mark.parametrize(
+    ("message", "code"),
+    [
+        ("Please share the OTP sent to your phone to confirm the job.", "SECRET_CODE"),
+        ("You will receive an OTP from us, please share it.", "SECRET_CODE"),
+        ("Send your UPI PIN so we can credit the joining bonus.", "SECRET_CODE"),
+        ("Enter your net banking details to open the salary account.", "SECRET_CODE"),
+        ("Provide your card number and CVV for the joining bonus.", "SECRET_CODE"),
+        ("You will receive customer payments in your bank account and transfer them to us.", "MOVE_MONEY"),
+        ("Accept the funds into your account and forward it to our supplier.", "MOVE_MONEY"),
+        ("Deposit the client cheque and send the balance to our vendor.", "MOVE_MONEY"),
+        ("Work from home: receive parcels at your address and reship them.", "MOVE_MONEY"),
+        ("Your first task is to buy Apple gift cards for the client.", "MOVE_MONEY"),
+        ("Railway job: pay ₹50,000 to our agent for direct joining.", "GOVERNMENT_JOB_FEE"),
+        ("Government clerk vacancy through special quota, no exam.", "GOVERNMENT_JOB_FEE"),
+        ("Remit the work permit fee of ₹65,000 to our agent.", "VISA_FEE"),
+        ("Job in Dubai. Visa and ticket charges ₹40,000 in advance.", "VISA_FEE"),
+        ("To process your visa, please pay a fee of $300.", "VISA_FEE"),
+    ],
+)
+def test_other_strong_signals(message, code):
+    assert codes(message) == {code}
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Never share your OTP, PIN or bank password with anyone.",
+        "Your OTP is 482913. Do not share it with anyone.",
+        "We will never ask you to share your OTP or CVV.",
+        "Please share your address and PIN code for the courier.",
+        "The offer letter is a password-protected PDF.",
+        "Enter the OTP on our careers page to confirm your interview slot.",
+        "You will receive your salary payment in your bank account every month.",
+        "Send your invoice and we transfer the money to your bank account.",
+        "Our compensation package includes health cover.",
+        "Sort mail and deliver packages to customers.",
+        "We will sponsor your visa. Visa charges are paid by the company.",
+        "Carry a photo ID and a passport-size photo.",
+        "Railway recruitment. Application fee: ₹500 (exempted for SC/ST), paid on the official website.",
+        "Beware of agents asking for visa fees.",
+    ],
+)
+def test_no_other_strong_signal(message):
+    assert codes(message) == set()
+
+
 def test_a_denied_fee_does_not_hide_a_real_one():
     message = "There is no registration fee. Please pay ₹1,500 for the training kit."
     flags = find_flags(message)
@@ -86,7 +133,7 @@ def test_the_same_words_twice_are_marked_in_both_places():
     assert first.start == 0 and second.start == message.rindex("registration")
 
 
-@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration "])
+@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay "])
 def test_a_long_message_is_checked_quickly(piece):
     started = time.perf_counter()
     find_flags((piece * 10_000)[:10_000])
