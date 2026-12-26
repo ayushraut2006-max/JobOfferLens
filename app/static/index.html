@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobOfferLens: check a job message for scam signs</title>
+  <meta name="description" content="Paste a job message and see the warning signs of a recruitment scam.">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/screener.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img src="/static/logo.svg" alt="" width="32" height="32">
+      <span>JobOfferLens</span>
+    </a>
+    <!-- Practice and Evidence become links when those pages exist. -->
+    <nav class="main-nav" aria-label="Main">
+      <a href="/" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/></svg>
+        <span class="wide-only">Screener</span><span class="narrow-only">Check</span>
+      </a>
+      <span class="coming-soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
+        Practice<span class="visually-hidden"> (coming soon)</span>
+      </span>
+      <span class="coming-soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg>
+        <span>Evidence<span class="wide-only"> &amp; limitations</span></span><span class="visually-hidden"> (coming soon)</span>
+      </span>
+    </nav>
+    <p class="notice">Not proof or an accusation. English only.</p>
+    <button class="info-button" id="info-button" type="button" aria-label="About this tool" aria-haspopup="dialog">i</button>
+  </header>
+
+  <main>
+    <h1>Check a job message before you reply</h1>
+    <p class="intro">See which words raise concern and what to do next.</p>
+
+    <div class="columns">
+      <section class="composer" aria-label="Your message">
+        <form id="screener-form">
+          <div class="message-box">
+            <label for="message">Job message</label>
+            <textarea id="message" name="message" aria-describedby="message-note message-count"
+              placeholder="Paste an SMS, email, chat message or job post"></textarea>
+            <div class="message-foot">
+              <p>
+                <span id="message-note">Messages are not stored.</span><br>
+                <span id="message-count">0 / 10,000</span>
+              </p>
+              <button class="paste-button" id="paste-button" type="button" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg>
+                Paste
+              </button>
+            </div>
+          </div>
+          <!-- Enabled in the next step, when the analyze endpoint exists. -->
+          <button class="analyze-button" type="submit" disabled aria-describedby="analyze-help">Analyze message</button>
+        </form>
+        <p id="analyze-help">Checking messages is not available yet.</p>
+        <p id="form-status" role="status"></p>
+      </section>
+
+      <section class="samples" aria-labelledby="samples-title">
+        <h2 id="samples-title">Or try a sample</h2>
+        <ul id="sample-list"></ul>
+      </section>
+
+      <section class="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">What you will see</h2>
+        <h3>The risky words</h3>
+        <p>Marked inside your message, with a reason for each one.</p>
+        <h3>What we could not verify</h3>
+        <p>We cannot check the sender, the company or the links.</p>
+        <h3>What to do next</h3>
+        <p>Simple steps before you reply or pay.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Pattern-based risk screening only: not proof of fraud, not a legal finding, and not an accusation. Messages are not stored.</p>
+  </footer>
+
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <h2 id="info-title">About this tool</h2>
+    <p>JobOfferLens looks for wording that often appears in recruitment scams. It cannot prove that a job is real or fake.</p>
+    <p>It reads English messages only. Remove personal details, such as phone or ID numbers, before you paste.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</body>
+</html>

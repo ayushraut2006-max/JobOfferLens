@@ -1,0 +1,43 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health_reports_ok():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_home_page_has_message_box_and_notice():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'id="message"' in response.text
+    assert "Not proof or an accusation. English only." in response.text
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/static/styles.css",
+        "/static/screener.js",
+        "/static/logo.svg",
+        "/static/fonts/anek-latin.woff2",
+        "/static/fonts/anek-latin-ext.woff2",
+        "/static/fonts/OFL.txt",
+    ],
+)
+def test_page_files_are_served(path):
+    assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/app/main.py", "/CLAUDE.md", "/requirements.txt", "/static/../main.py", "/static/%2e%2e/main.py"],
+)
+def test_project_files_are_not_public(path):
+    assert client.get(path).status_code == 404
