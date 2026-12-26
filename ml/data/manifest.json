@@ -1,0 +1,186 @@
+{
+  "near_copy_threshold": 0.5,
+  "sources": {
+    "jobkavach": {
+      "title": "JobKavach: India Job and Task Scam Dataset",
+      "creator": "J Srujan Vishwakarma",
+      "licence": "CC BY 4.0",
+      "url": "https://www.kaggle.com/datasets/jsrujanvishwakarma/jobkavach-india-job-scams",
+      "files": {
+        "jobkavach/train_raw.jsonl": {
+          "sha256": "291a461fa7e27614b5d851fad89d98db214cb68202fd21c204411453013fdd2a",
+          "records": 6420,
+          "left_out": {
+            "no clear scam or genuine label": 550
+          }
+        }
+      }
+    },
+    "naukrishield": {
+      "title": "NaukriShield Job Offers",
+      "creator": "Adhipatya Saxena",
+      "licence": "CC BY-SA 4.0",
+      "url": "https://www.kaggle.com/datasets/adhipatyasaxena/naukrishield-job-offers",
+      "files": {
+        "naukrishield/train_clean.jsonl": {
+          "sha256": "d93ccb31aa0f474e5249d113d2014a93753345cb7d34a28e79d1438dafd3f6af",
+          "records": 1715,
+          "left_out": {
+            "marked as not English by the dataset": 1126,
+            "no clear scam or genuine label": 151
+          }
+        },
+        "naukrishield/heldout.jsonl": {
+          "sha256": "fd23105dccf2ec05cb046a9dd52923a385aaedb470aa90f965c0a2c1b840aeb2",
+          "records": 80,
+          "left_out": {
+            "marked as not English by the dataset": 46,
+            "no clear scam or genuine label": 9
+          }
+        }
+      }
+    },
+    "indian_social": {
+      "title": "Indian Social Media Fraud & Scam Detection Dataset",
+      "creator": "Nikhil Chauhan",
+      "licence": "CC BY 4.0",
+      "url": "https://www.kaggle.com/datasets/nikhilchauhan02/indian-social-media-fraud-and-scam-detection-dataset",
+      "files": {
+        "indian_social/india_fraud_detection_FINAL.csv": {
+          "sha256": "6ceee60c412ff5856e8d9247713f95cd8d0f4dcbd943899d180232d62e900833",
+          "records": 3200,
+          "left_out": {
+            "not a job message": 2800
+          }
+        }
+      }
+    },
+    "scam_shield": {
+      "title": "Scam Shield",
+      "creator": "Mohamed Rasheq and the original authors listed on its page",
+      "licence": "CC BY 4.0",
+      "url": "https://huggingface.co/datasets/rasheq/scam-shield-sms",
+      "files": {
+        "scam_shield/train.csv": {
+          "sha256": "d4e2600013d8d42539c31329484891d4c598fb4c5c2e648bfa7a7402d9240250",
+          "records": 44130,
+          "left_out": {
+            "not a job message": 43163
+          }
+        },
+        "scam_shield/val.csv": {
+          "sha256": "87aa542c8bc1f487788c75821c18c2ca13c5751c5906e2891772d0d1b45c4af9",
+          "records": 2126,
+          "left_out": {
+            "not a job message": 2089
+          }
+        },
+        "scam_shield/test.csv": {
+          "sha256": "6cd0f4c8720e75f48ca3abbccd03237d33d9490665838c4dc8b6b81aafabd903",
+          "records": 2126,
+          "left_out": {
+            "not a job message": 2094
+          }
+        }
+      }
+    },
+    "afriscam": {
+      "title": "AfriScam",
+      "creator": "Tosin Amuda and Chanice Wanjiku Irungu",
+      "licence": "CC BY 4.0",
+      "url": "https://huggingface.co/datasets/Afrieval/AfriScam",
+      "files": {
+        "afriscam/afriscam-v0.1.jsonl": {
+          "sha256": "f6e82cf2485314acb7113cc07915ada69957b97c14d0d33cfd739abf805aead8",
+          "records": 123,
+          "left_out": {
+            "no clear scam or genuine label": 1,
+            "not a job message": 94,
+            "synthetic, so not used as a real test message": 5
+          }
+        }
+      }
+    }
+  },
+  "removed": {
+    "Hinglish": {
+      "indian_social": 14,
+      "jobkavach": 573,
+      "naukrishield": 8,
+      "scam_shield": 1
+    },
+    "exact copy of an earlier row": {
+      "jobkavach": 38,
+      "naukrishield": 15
+    },
+    "instruction to an AI, not a message": {
+      "naukrishield": 161
+    },
+    "near-copy of a development row": {
+      "scam_shield": 1
+    },
+    "near-copy of an evaluation row": {
+      "indian_social": 327,
+      "scam_shield": 50
+    },
+    "not clearly English": {
+      "jobkavach": 7,
+      "scam_shield": 2
+    },
+    "not in Latin script": {
+      "jobkavach": 9
+    }
+  },
+  "splits": {
+    "train": {
+      "rows": 6345,
+      "scam": 3085,
+      "genuine": 3260,
+      "by_source": {
+        "jobkavach / real / genuine": 1685,
+        "jobkavach / real / scam": 789,
+        "jobkavach / synthetic / genuine": 1542,
+        "jobkavach / synthetic / scam": 1227,
+        "naukrishield / not stated / genuine": 15,
+        "naukrishield / not stated / scam": 239,
+        "scam_shield / real / scam": 152,
+        "scam_shield / translated / scam": 67,
+        "scam_shield / written / genuine": 18,
+        "scam_shield / written / scam": 611
+      },
+      "sha256": "99a9043645717665ff5a011aead9f7797280b779e63f6e010f374f36b3e2371b"
+    },
+    "dev": {
+      "rows": 65,
+      "scam": 65,
+      "genuine": 0,
+      "by_source": {
+        "scam_shield / real / scam": 65
+      },
+      "sha256": "97c1eb05be570d18c4958d848d99ea4ced9e461ba576ff4de9fe7451181f4f7b"
+    },
+    "eval_real": {
+      "rows": 151,
+      "scam": 120,
+      "genuine": 31,
+      "by_source": {
+        "afriscam / real / genuine": 1,
+        "afriscam / real / scam": 22,
+        "indian_social / real / genuine": 30,
+        "indian_social / real / scam": 29,
+        "scam_shield / real / scam": 69
+      },
+      "sha256": "24d9c09e6ded05ac4ac466a4c53c0aecd9efca75f8d74b56a20e6a651f8eeb60"
+    },
+    "eval_naukrishield": {
+      "rows": 25,
+      "scam": 17,
+      "genuine": 8,
+      "by_source": {
+        "naukrishield / not stated / genuine": 8,
+        "naukrishield / not stated / scam": 17
+      },
+      "sha256": "f959c2b68ecc0d2727cbd30d101738b34874c9198ad4db2bf3509dd57499e88e"
+    }
+  }
+}
