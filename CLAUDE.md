@@ -26,7 +26,9 @@ against it.
 
 - scam_types uses only these codes: upfront_fee, task_scam, identity_theft, money_mule, government_job,
   overseas_job, recruiter_impersonation. The page shows them as "possible" types.
-- One strong signal gives HIGH_RISK. Weak signals alone give SUSPICIOUS_VERIFY.
+- One strong signal gives HIGH_RISK. Two different weak signals also do, if one is a sudden selection,
+  paid clicks, an odd link or a letter link, or if easy pay comes with a vague job. Other weak signals
+  give SUSPICIOUS_VERIFY.
 
 The site has three pages: Screener (check a message), Practice (tap the risky words in sample messages
 and learn why they matter) and Evidence & limitations (data, results and mistakes).
