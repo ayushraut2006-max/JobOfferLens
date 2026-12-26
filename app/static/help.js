@@ -4,7 +4,7 @@ import { closeSheet } from "./sheet.js";
 
 // Only for messages about jobs. It stays for messages we could not read, because the user may still
 // have paid someone.
-const helpSections = ["paid-section", "checklist-section", "replies-section", "share-section"].map((id) =>
+const helpSections = ["paid-section", "checklist-section", "replies-section", "share-section", "apply-section"].map((id) =>
   document.getElementById(id));
 
 const checklist = document.getElementById("checklist");
@@ -41,6 +41,22 @@ async function copy(button, text) {
   }
 }
 
+// "Yes" must not sound like good news: scammers copy real application messages.
+const APPLY_ADVICE = {
+  yes: "Scammers also write to people who really applied. Reply only through the website or email address you applied to.",
+  no: "Be extra careful. Ask how they got your details, and do not send any more.",
+  unsure: "Search your email for the company's name first. Do not rely on what this message says.",
+};
+const applyChoices = document.getElementById("apply-choices");
+
+// Changes only this advice, never the result.
+function answerApplied(answer) {
+  document.getElementById("apply-advice").textContent = APPLY_ADVICE[answer] ?? "";
+  for (const button of applyChoices.children) {
+    button.setAttribute("aria-pressed", String(button.dataset.answer === answer));
+  }
+}
+
 let summary = "";
 
 // Plain text for a chat or an email. It quotes the marked words, not the whole message.
@@ -70,6 +86,7 @@ export function showHelp(band, result) {
   for (const check of checks) check.checked = false;
   updateChecklist();
   chooseReply("proof");
+  answerApplied(null);
   summary = buildSummary(band, result);
   sayCopied(document.getElementById("copy-summary"), "");
 }
@@ -85,4 +102,8 @@ document.getElementById("copy-summary").addEventListener("click", (event) => cop
 document.getElementById("save-pdf").addEventListener("click", () => {
   closeSheet();
   window.print();
+});
+applyChoices.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) answerApplied(button.dataset.answer);
 });

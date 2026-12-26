@@ -927,6 +927,37 @@ mark.weak {
   transform: rotate(45deg);
 }
 
+/* "Did you apply?" comes after the help rows on phones. */
+#apply-section {
+  order: 1;
+  padding-bottom: 0.5rem;
+}
+
+#apply-section h2 {
+  font-size: 1.125rem;
+}
+
+.apply-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.apply-choices button {
+  min-height: 3rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--blue);
+  background: var(--surface);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.apply-choices [aria-pressed="true"] {
+  background: var(--blue);
+  color: #ffffff;
+}
+
 .end-actions {
   display: grid;
   order: 2;
@@ -1418,6 +1449,33 @@ mark.weak {
     line-height: 1.12;
   }
 
+  #apply-section {
+    grid-area: 2 / 1;
+  }
+
+  .apply-choices {
+    display: flex;
+  }
+
+  .apply-choices button {
+    min-height: 2.625rem;
+    padding: 0.25rem 1.375rem;
+    border-color: #8fb0f5;
+    background: none;
+    color: #ffffff;
+  }
+
+  .apply-choices [aria-pressed="true"] {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--navy);
+  }
+
+  /* Space for the answer, so the page does not move when it appears. */
+  #apply-advice {
+    min-height: 3.25rem;
+  }
+
   #checklist-section {
     grid-area: 1 / 2;
   }
@@ -1667,6 +1725,7 @@ mark.weak {
   #reason-lines,
   .reason-track::after,
   #paid-section,
+  #apply-section,
   #checklist-section,
   #replies-section,
   #share-section {
