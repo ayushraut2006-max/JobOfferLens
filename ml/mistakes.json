@@ -22,7 +22,7 @@
       "label": "scam",
       "risk_band": "NO_CLEAR_SCAM_SIGNALS",
       "text": "Put A decal of [company] on your Vehicle and Receive 500USD Weekly",
-      "reason": "We have no rule for being paid to put adverts on a car. The text model was suspicious, but not enough to warn."
+      "reason": "We have a rule for paid adverts on cars, but it looks for words like \"earn\", not \"receive\". The text model was suspicious, but not enough to warn."
     },
     {
       "label": "scam",
