@@ -1,0 +1,118 @@
+{
+  "about": {
+    "date": "2026-12-27",
+    "fingerprint": "98d5566a1035fda77d6320288edccfdec8b1f07e192f5cf555485f1079ecd45a"
+  },
+  "eval_real": {
+    "rules": {
+      "scam": {
+        "HIGH_RISK": 18,
+        "SUSPICIOUS_VERIFY": 23,
+        "NO_CLEAR_SCAM_SIGNALS": 69,
+        "NOT_JOB_RELATED": 10,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      },
+      "genuine": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 0,
+        "NO_CLEAR_SCAM_SIGNALS": 25,
+        "NOT_JOB_RELATED": 6,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      }
+    },
+    "model": {
+      "scam": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 36,
+        "NO_CLEAR_SCAM_SIGNALS": 73,
+        "NOT_JOB_RELATED": 11,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      },
+      "genuine": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 0,
+        "NO_CLEAR_SCAM_SIGNALS": 25,
+        "NOT_JOB_RELATED": 6,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      }
+    },
+    "both": {
+      "scam": {
+        "HIGH_RISK": 18,
+        "SUSPICIOUS_VERIFY": 36,
+        "NO_CLEAR_SCAM_SIGNALS": 56,
+        "NOT_JOB_RELATED": 10,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      },
+      "genuine": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 0,
+        "NO_CLEAR_SCAM_SIGNALS": 25,
+        "NOT_JOB_RELATED": 6,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      }
+    }
+  },
+  "eval_naukrishield": {
+    "rules": {
+      "scam": {
+        "HIGH_RISK": 13,
+        "SUSPICIOUS_VERIFY": 4,
+        "NO_CLEAR_SCAM_SIGNALS": 0,
+        "NOT_JOB_RELATED": 0,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      },
+      "genuine": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 0,
+        "NO_CLEAR_SCAM_SIGNALS": 8,
+        "NOT_JOB_RELATED": 0,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      }
+    },
+    "model": {
+      "scam": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 5,
+        "NO_CLEAR_SCAM_SIGNALS": 12,
+        "NOT_JOB_RELATED": 0,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      },
+      "genuine": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 0,
+        "NO_CLEAR_SCAM_SIGNALS": 8,
+        "NOT_JOB_RELATED": 0,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      }
+    },
+    "both": {
+      "scam": {
+        "HIGH_RISK": 13,
+        "SUSPICIOUS_VERIFY": 4,
+        "NO_CLEAR_SCAM_SIGNALS": 0,
+        "NOT_JOB_RELATED": 0,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      },
+      "genuine": {
+        "HIGH_RISK": 0,
+        "SUSPICIOUS_VERIFY": 0,
+        "NO_CLEAR_SCAM_SIGNALS": 8,
+        "NOT_JOB_RELATED": 0,
+        "UNSUPPORTED_LANGUAGE": 0,
+        "TOO_SHORT": 0
+      }
+    }
+  }
+}
