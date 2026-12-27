@@ -65,6 +65,13 @@ WORK_ABROAD = re.compile(r"\b(?:visa|work permit)\b")
 MONEY = re.compile(r"\b(?:pay|paid|payment|fees?|deposit|charges?|rs|inr|usd|aed)\b|[\u20b9$\u20ac\u00a3]")
 
 
+# Everyday payments and deliveries. Without a job word, a message about one of these has nothing to do with a job.
+OTHER_TOPIC = re.compile(
+    r"\b(?:bills?|electricity|broadband|recharge|rent|school|tuition|cylinder|groceries|parcels?|packages?|couriers?"
+    r"|emi|loans?|tax|challan|donations?|lottery|prizes?|pay (?:you|it) back)\b"
+)
+
+
 def other_script_share(message: str) -> float:
     letters = [letter for letter in unicodedata.normalize("NFKC", message) if letter.isalpha()]
     other = sum(not unicodedata.name(letter, "").startswith("LATIN") for letter in letters)
@@ -78,6 +85,10 @@ def is_about_a_job(message: str) -> bool:
     if sum(bool(hint.search(text)) for hint in JOB_HINTS) >= 2:
         return True
     return bool(WORK_ABROAD.search(text) and MONEY.search(text))
+
+
+def is_about_something_else(message: str) -> bool:
+    return bool(OTHER_TOPIC.search(plain(message)))
 
 
 def check_input(message: str) -> RiskBand | None:

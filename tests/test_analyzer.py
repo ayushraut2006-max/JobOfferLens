@@ -103,3 +103,37 @@ def test_no_message_is_called_safe():
     for message in ["Your interview is on Tuesday at 11 AM at our office.", "Limited seats for this job.", "Hi there"]:
         text = analyze(message).model_dump_json().lower()
         assert not re.search(r"\b(?:safe|legitimate|genuine|verified)\b", text)
+
+
+@pytest.mark.parametrize(
+    ("message", "code"),
+    [
+        ("Pay Rs 500, we will refund it later", "PAY_FIRST"),
+        ("Share the OTP you just received", "SECRET_CODE"),
+        ("Send clear photos of your Aadhaar and PAN card before we tell you the company name", "ID_BEFORE_COMPANY"),
+    ],
+)
+def test_a_strong_sign_without_a_job_word_gives_verify_first(message, code):
+    result = analyze(message)
+    assert result.risk_band == "SUSPICIOUS_VERIFY"
+    assert code in {flag.code for flag in result.red_flags}
+    assert any("does not mention a job" in line for line in result.uncertainty)
+    assert any("if it came with a job offer" in line for line in result.next_steps)
+    # The same words in a job message are still high risk.
+    assert analyze(f"{message}. This is for the job.").risk_band == "HIGH_RISK"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Pay the school fees of Rs 5,000 before Friday.",
+        "Hi, transfer Rs 2000 for the gas cylinder please.",
+        "Your parcel is held. Pay Rs 49 to release it.",
+        "You have won a lottery. Pay Rs 999 processing fee to claim it.",
+        "Your OTP is 482913. Do not share it with anyone.",
+        "Let us meet for dinner tomorrow at 8.",
+    ],
+)
+def test_other_everyday_messages_are_still_not_job_messages(message):
+    result = analyze(message)
+    assert (result.risk_band, result.red_flags) == ("NOT_JOB_RELATED", [])

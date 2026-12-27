@@ -3,7 +3,7 @@
 import re
 
 from app import model
-from app.input_checks import check_input
+from app.input_checks import check_input, is_about_something_else
 from app.links import LINK_CODES, add_link_flags, find_links, link_list
 from app.rules import RULES, find_flags
 from app.schemas import AnalysisResult, MlResult, RedFlag, RiskBand
@@ -24,6 +24,7 @@ UNUSUAL_CONTACT = {"FREE_EMAIL", "CHAT_ONLY", "ODD_LINK"}
 NOT_CHECKED = "We only read the text. We did not check the sender, the company or whether the job exists."
 LINKS_NOT_OPENED = "We did not open any link."
 RAISED_BY_MODEL = "No single phrase is a clear warning sign. Only our text model gave this warning, and it can be wrong."
+NO_JOB_WORD = "This message does not mention a job, so we cannot tell how it fits a job offer."
 # What we say when the message could not be checked.
 OUT_OF_SCOPE: dict[RiskBand, tuple[str, str]] = {
     "UNSUPPORTED_LANGUAGE": (
@@ -55,6 +56,7 @@ NEXT_STEPS = [
 ]
 FIND_THE_JOB = "Look for this job on the company's own website before you reply."
 KEEP_THE_MESSAGE = "Keep a screenshot of the message in case you need to report it."
+IF_IT_CAME_WITH_A_JOB = "Treat this as high risk if it came with a job offer."
 IF_THINGS_CHANGE = "Check again if they later ask for money, codes, ID or a quick decision."
 
 
@@ -77,15 +79,22 @@ def scam_types(message: str, flags: list[RedFlag]) -> list[str]:
 
 def analyze(message: str) -> AnalysisResult:
     """Check one message. Nothing is stored, and nothing is sent anywhere."""
-    if band := check_input(message):
-        uncertainty, next_step = OUT_OF_SCOPE[band]
-        return AnalysisResult(risk_band=band, uncertainty=[uncertainty], next_steps=[next_step])
-
-    links = find_links(message)
-    flags = add_link_flags(message, links, find_flags(message))
+    skipped = check_input(message)
+    links, flags = [], []
+    if skipped in (None, "NOT_JOB_RELATED"):
+        links = find_links(message)
+        flags = add_link_flags(message, links, find_flags(message))
     codes = {flag.code for flag in flags}
     has_strong_sign = any(flag.severity == "strong" for flag in flags)
-    if has_strong_sign or several_weak_signs_add_up(codes):
+    # Scams often come in pieces, and "Pay Rs 500, we will refund it later" may be the only part someone pastes.
+    no_job_word = skipped == "NOT_JOB_RELATED" and has_strong_sign and not is_about_something_else(message)
+    if skipped and not no_job_word:
+        uncertainty, next_step = OUT_OF_SCOPE[skipped]
+        return AnalysisResult(risk_band=skipped, uncertainty=[uncertainty], next_steps=[next_step])
+
+    if no_job_word:
+        band = "SUSPICIOUS_VERIFY"
+    elif has_strong_sign or several_weak_signs_add_up(codes):
         band = "HIGH_RISK"
     else:
         band = "SUSPICIOUS_VERIFY" if flags else "NO_CLEAR_SCAM_SIGNALS"
@@ -98,15 +107,19 @@ def analyze(message: str) -> AnalysisResult:
     uncertainty = [NOT_CHECKED]
     if raised:
         uncertainty.append(RAISED_BY_MODEL)
+    if no_job_word:
+        uncertainty.append(NO_JOB_WORD)
     if links or codes & {"ODD_LINK", "LETTER_LINK"}:
         uncertainty.append(LINKS_NOT_OPENED)
     if band == "HIGH_RISK" and not has_strong_sign:
         uncertainty.append("No single sign here is strong. The risk is high because several appear together.")
-    if band != "HIGH_RISK":
+    if band != "HIGH_RISK" and not no_job_word:
         uncertainty.append("Some scams begin with an ordinary message and ask for money later.")
 
     next_steps = [advice for wanted, advice in NEXT_STEPS if codes & wanted] or [FIND_THE_JOB]
-    next_steps.append(KEEP_THE_MESSAGE if band == "HIGH_RISK" else IF_THINGS_CHANGE)
+    if no_job_word:
+        next_steps.append(IF_IT_CAME_WITH_A_JOB)
+    next_steps.append(KEEP_THE_MESSAGE if has_strong_sign or band == "HIGH_RISK" else IF_THINGS_CHANGE)
     return AnalysisResult(
         risk_band=band,
         scam_types=scam_types(message, flags),
