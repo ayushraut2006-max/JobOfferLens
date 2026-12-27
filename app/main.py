@@ -21,6 +21,21 @@ MAX_MESSAGE_LENGTH = 10_000
 # FastAPI would also publish pages that describe the API. Visitors do not need them, so they are off.
 app = FastAPI(title="JobOfferLens", docs_url=None, redoc_url=None, openapi_url=None)
 
+# Browsers may load only our own files, and no other site may show these pages inside its own.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
+
 
 class AnalyzeRequest(PrivateModel):
     # The pattern needs at least one character that is not a space.
