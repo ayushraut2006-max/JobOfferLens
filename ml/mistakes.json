@@ -1,0 +1,34 @@
+{
+  "eval_real": [
+    {
+      "label": "scam",
+      "risk_band": "NO_CLEAR_SCAM_SIGNALS",
+      "text": "You are invited for a job interview/assessment on Sat 20/09/14,10am at [ADDRESS].",
+      "reason": "A real interview invitation looks the same. The text alone cannot show that it is fake, so the company has to be checked."
+    },
+    {
+      "label": "scam",
+      "risk_band": "NO_CLEAR_SCAM_SIGNALS",
+      "text": "Get paid for your time! Earn money just by liking and sharing [app] videos. Start today.",
+      "reason": "We have a rule for paid likes, but it does not know this wording."
+    },
+    {
+      "label": "scam",
+      "risk_band": "NO_CLEAR_SCAM_SIGNALS",
+      "text": "Hi, I'm from. We are hiring social media boosters. Salary paid in USDT/Crypto.",
+      "reason": "We have no rule for a salary paid in cryptocurrency."
+    },
+    {
+      "label": "scam",
+      "risk_band": "NO_CLEAR_SCAM_SIGNALS",
+      "text": "Put A decal of [company] on your Vehicle and Receive 500USD Weekly",
+      "reason": "We have no rule for being paid to put adverts on a car. The text model was suspicious, but not enough to warn."
+    },
+    {
+      "label": "scam",
+      "risk_band": "NOT_JOB_RELATED",
+      "text": "Only 200rs to activate your account. We guarantee you will earn 300rs-8000rs every day.Whats- App: [link]",
+      "reason": "It does not say that it is about a job, so we did not check it as a job message."
+    }
+  ]
+}

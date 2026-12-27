@@ -1,7 +1,9 @@
 import json
+import re
 
 import pytest
 
+from app.analyzer import analyze
 from ml import evaluate
 
 FEE = "Pay a registration fee of Rs 500 to get this job."
@@ -76,3 +78,12 @@ def test_nothing_changed_after_the_final_test():
     # If this fails, the rules or the model changed, so the published scores no longer describe the tool.
     results = json.loads(evaluate.RESULTS.read_text(encoding="utf-8"))
     assert results["about"]["fingerprint"] == evaluate.fingerprint()
+
+
+def test_the_mistakes_we_show_are_real_mistakes_without_contact_details():
+    mistakes = json.loads((evaluate.ROOT / "ml" / "mistakes.json").read_text(encoding="utf-8"))
+    assert set(mistakes) <= set(evaluate.TEST_SETS)
+    for mistake in (mistake for group in mistakes.values() for mistake in group):
+        assert mistake["label"] == "scam" and mistake["risk_band"] not in evaluate.WARNINGS
+        assert analyze(mistake["text"]).risk_band == mistake["risk_band"]
+        assert not re.search(r"\d{7,}|@|https?:|www\.", mistake["text"])
