@@ -57,5 +57,10 @@ def screener_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/evidence", include_in_schema=False)
+def evidence_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "evidence.html")
+
+
 # Only this folder is public. Code, data and tests stay outside it.
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

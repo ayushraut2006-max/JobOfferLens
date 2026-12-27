@@ -1,0 +1,169 @@
+/* The Evidence page. Shared parts, such as the header, are in styles.css. */
+
+.evidence main {
+  max-width: none;
+  padding: 0;
+}
+
+.evidence-top,
+.panel {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.evidence-top {
+  padding-bottom: 1rem;
+}
+
+.evidence section h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.evidence h3 {
+  margin-top: 1.75rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.evidence .panel p {
+  max-width: 42rem;
+  margin-top: 0.5rem;
+}
+
+.evidence ul,
+.evidence ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources li {
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 3px solid var(--blue);
+}
+
+.method,
+.scores {
+  background: var(--surface);
+}
+
+.method ol {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.25rem 0;
+  counter-reset: step;
+}
+
+.method li {
+  padding-top: 0.875rem;
+  border-top: 5px solid var(--blue);
+  counter-increment: step;
+}
+
+.method strong {
+  display: block;
+  font-size: 1.1875rem;
+}
+
+.method strong::before {
+  content: counter(step) ". ";
+}
+
+.data table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data th,
+.data td {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: bottom;
+}
+
+.data th:first-child {
+  padding-right: 0.5rem;
+  text-align: left;
+}
+
+.data thead th {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.data td {
+  padding-left: 0.625rem;
+}
+
+.counts li {
+  margin-top: 0.5rem;
+}
+
+.evidence a:not(.brand, .main-nav a) {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.limits {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.limits li {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+}
+
+.limits strong {
+  display: block;
+  color: var(--yellow);
+}
+
+@media (min-width: 62rem) {
+  .evidence-top,
+  .panel {
+    padding: 4rem 2.5rem;
+  }
+
+  .evidence-top {
+    padding: 3rem 2.5rem 2.5rem;
+    text-align: center;
+  }
+
+  .evidence section h2 {
+    font-size: 2.625rem;
+  }
+
+  /* The Screener hides this line on laptops. */
+  .evidence .intro {
+    display: block;
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .data-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+  }
+
+  .method ol {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    margin: 2rem 0;
+  }
+
+  .limits ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 5rem;
+  }
+}

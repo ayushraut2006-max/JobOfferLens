@@ -24,6 +24,7 @@ def test_home_page_has_message_box_and_notice():
     "path",
     [
         "/static/styles.css",
+        "/static/evidence.css",
         "/static/screener.js",
         "/static/result.js",
         "/static/help.js",
