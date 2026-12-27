@@ -100,6 +100,18 @@ function listItem(line) {
   return item;
 }
 
+// Shown as plain text on purpose: a link from a message must never be clickable here.
+function fillLinks(links) {
+  const items = links.map((link) => {
+    const item = element("li");
+    item.append(element("span", "link-text", link.text), element("span", "link-site", "Real website: "));
+    item.lastChild.append(element("strong", "", link.site));
+    return item;
+  });
+  document.getElementById("link-list").replaceChildren(...items);
+  document.getElementById("links-block").hidden = links.length === 0;
+}
+
 function fillList(id, lines) {
   document.getElementById(id).replaceChildren(...lines.map(listItem));
   document.getElementById(`${id}-section`).hidden = lines.length === 0;
@@ -173,6 +185,7 @@ export function renderResult(message, result) {
   mlNote.hidden = !result.ml.raised_band;
 
   fillList("next-steps", result.next_steps);
+  fillLinks(result.links);
   fillList("uncertainty", result.uncertainty);
   showHelp(band, result);
   buildJumpLinks();

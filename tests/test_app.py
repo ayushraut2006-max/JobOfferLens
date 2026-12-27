@@ -28,6 +28,7 @@ def test_home_page_has_message_box_and_notice():
         "/static/screener.js",
         "/static/result.js",
         "/static/help.js",
+        "/static/addresses.js",
         "/static/sheet.js",
         "/static/reasons.js",
         "/static/logo.svg",
