@@ -18,7 +18,8 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 # The page shows the same limit.
 MAX_MESSAGE_LENGTH = 10_000
 
-app = FastAPI(title="JobOfferLens")
+# FastAPI would also publish pages that describe the API. Visitors do not need them, so they are off.
+app = FastAPI(title="JobOfferLens", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 class AnalyzeRequest(PrivateModel):
@@ -52,17 +53,17 @@ def analyze_message(body: AnalyzeRequest, response: Response) -> AnalysisResult:
     return analyzer.analyze(body.message)
 
 
-@app.get("/", include_in_schema=False)
+@app.get("/")
 def screener_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
-@app.get("/practice", include_in_schema=False)
+@app.get("/practice")
 def practice_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "practice.html")
 
 
-@app.get("/evidence", include_in_schema=False)
+@app.get("/evidence")
 def evidence_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "evidence.html")
 

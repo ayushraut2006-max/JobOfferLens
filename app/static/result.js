@@ -37,6 +37,10 @@ const BANDS = {
   },
 };
 
+// Used when only our text model gave the warning, so there are no marked words to point at.
+const RAISED_LEAD =
+  "The wording is similar to known scam messages. Check the employer yourself before you reply or share anything.";
+
 // The start of each next step that stands out. Advice that does not match is shown plain.
 const KEY_WORDS =
   /^(?:Do not \w+|Never \w+|Keep a screenshot|Find the company's phone number|Look for this (?:job|vacancy)|Check again|Ask (?:the embassy|someone you trust)|Stop|Paste the whole message)\b/;
@@ -103,7 +107,8 @@ new IntersectionObserver(
 ).observe(document.getElementById("band-title"));
 
 export function renderResult(message, result) {
-  const band = BANDS[result.risk_band];
+  const band = { ...BANDS[result.risk_band] };
+  if (result.ml.raised_band) band.lead = RAISED_LEAD;
   const title = document.getElementById("band-title");
   title.textContent = band.title;
   document.getElementById("band-lead").textContent = band.lead;
