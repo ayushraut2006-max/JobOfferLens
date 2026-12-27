@@ -10,12 +10,7 @@ from app.analyzer import analyze
 MESSAGES = json.loads(Path(__file__).with_name("simulated_messages.json").read_text(encoding="utf-8"))["messages"]
 
 # What the first run got wrong. When a rule change fixes one, its test fails until the line is removed.
-KNOWN_GAPS = {
-    "id-photos": "Asking for Aadhaar and PAN photos before naming the company gives only SUSPICIOUS_VERIFY.",
-    "sudden-selection": "'Your job is confirmed' to a stranger is not noticed.",
-    "selected-and-letter-link": "The band is right, but 'Open this link' is not part of the marked words.",
-    "vague-and-easy-pay": "'Make 4,000 rupees a day' is not noticed, so the band is too low.",
-}
+KNOWN_GAPS: dict[str, str] = {}
 
 
 def with_known_gaps(message):

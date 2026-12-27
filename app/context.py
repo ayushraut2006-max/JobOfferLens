@@ -16,7 +16,7 @@ MONEY_OR_ASKING = re.compile(r"\b(?:fees?|charg\w+|deposits?|pay\w*|costs?|money
 
 DENIED_AFTER = re.compile(
     r"^[^.!?;\n,]{0,25}?(?:(?:is|are|was|will be)? ?(?:not|never) (?:be )?(?:required|needed|necessary|charged|applicable|asked|collected|taken)"
-    r"|[:=-]? ?(?:nil|zero|none|waived|free)\b"
+    r"|[:=-]? ?(?:nil|zero|none|waived|free(?! ?(?:time|hours?|days?|moments?)))\b"
     r"|(?:paid|covered|borne|sponsored) by (?:the |our |your )?(?:company|employer|client|us)\b)"
     # Real government exams charge a small fee and exempt some groups.
     r"|^[^.!?;\n]{0,25}\bexempt"

@@ -59,11 +59,18 @@ PIECES = {
     # The words between a code and "send it to me". "Your OTP is 1234. Do not share it" is a real bank message.
     "UP_TO": r"(?:(?!\b(?:not|never|no|don't|dont|avoid|anyone)\b)[^!?\n]){0,60}?",
     "FUNDS": r"(?:payments?|cheques?|checks|funds|money|transfers|cash)",
+    # Uses ID, so it has to come first.
+    "SEND_ID": r"(?:share|send|submit|provide|upload|give|forward|e?-?mail|whatsapp|need|want|require)\b[^.!?\n()]{0,70}?\b{ID}",
     "ID": (
         r"(?:aadhaa?rs?(?: card| number)?|pan(?: card| number)|(?<=and )pan\b|pan(?=,| and| &)|passport (?:copy|number|details|scan|photo|first|front)|(?<=your )(?:passport(?! size)|pan)\b"
         r"|(?:copy|photo|picture|scan|image)s? of (?:your |the )?(?:passport|id|bank passbook)"
         r"|(?:bank )?account number|bank (?:account )?(?:details|number|name|passbook)|ifsc|voter id|ssn|social security (?:number|card)|bvn|national id|id (?:card|number|copy)"
         r"|driving licen[cs]e|cancelled cheque|selfie|tax number)"
+    ),
+    # Telling, or refusing to tell, who the employer is.
+    "NAME_COMPANY": (
+        r"(?:(?:tell|share|reveal|disclose|give|send|say|name|inform)\w*(?: (?:you|to you|with you))?(?: (?:about|of))? (?:the |our )?(?:(?:company|employer|client|firm)(?:'s)? (?:name|identity)\b|name of the (?:company|employer|client|firm)\b)"
+        r"|(?:company|employer|client|firm)(?:'s)? (?:name|identity) (?:is |are |will be |can be |to be |cannot be |can't be )?(?:only )?(?:shared|told|given|revealed|disclosed|sent)\b)"
     ),
     "LINK_START": r"(?<![\w.-])(?:https?://)?",
     "PATH": r"\b(?:/(?:[\w./?=&%-]*[\w/])?)?",
@@ -325,6 +332,19 @@ RULES = [
         only_with=PAID_WORK,
     ),
     Rule(
+        code="ID_BEFORE_COMPANY",
+        severity="strong",
+        title="It wants your ID but hides the company",
+        explanation="A real employer tells you who they are before asking for ID. Copies sent to an unknown person can be used for loans or accounts in your name.",
+        scam_type="identity_theft",
+        patterns=[
+            pattern(r"\b(?:cannot|can't|can not|won't|will not|unable to|not able to|not allowed to) {NAME_COMPANY}[^.!?\n]{0,15}?\b(?:until|unless|before|without) [^.!?\n]{0,40}?\b{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+            pattern(r"\b{SEND_ID}\b[^!?\n]{0,80}?\b(?:before|then|after(?:wards| that| this)?|once|until|only then) [^.!?\n]{0,30}?{NAME_COMPANY}"),
+            pattern(r"\b{SEND_ID}\b[^!?\n]{0,40}?[.;,] ?(?:we|i|hr)(?: will|'ll| can| shall)? (?:only )?{NAME_COMPANY}[^.!?\n]{0,15}?\b(?:after|later|once|next|then)\b"),
+            pattern(r"{NAME_COMPANY}[^.!?\n]{0,20}?\b(?:only )?(?:after|once|when|until|as soon as) [^.!?\n]{0,30}?\b(?:sends?|shares?|submit|provide|upload|get|receive|have|sending|sharing)\b[^.!?\n]{0,40}?\b{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+        ],
+    ),
+    Rule(
         code="EARLY_ID",
         severity="weak",
         title="It asks for ID or bank details over a message",
@@ -367,6 +387,9 @@ RULES = [
         patterns=[
             # A named role, as in "selected for the role of Analyst", is ordinary hiring wording.
             pattern(r"\b(?:(?:you (?:are|have been|were)|you've been|u are|on being|been) (?:selected|chosen|hired|approved|accepted)|(?:chose|selected|chosen) you)\b[^.!?\n]{0,20}?\b(?:for|to|as) [^.!?\n]{0,20}?(?:{ANY_JOB}|join our company|(?:a|the|this) (?:job|offer|(?:well[ -]paying|great|good|high[ -]paying) (?:job|opportunity)|job offer))\b"),
+            # Nobody is hired by their phone number.
+            pattern(r"\byour (?:(?:mobile|phone|cell|whats ?app|contact) )?number (?:was|is|has been|got|have been) (?:randomly |luckily )?(?:picked|selected|chosen|shortlisted|approved)\b(?! (?:for|to attend) (?:the |an? |our |your )?(?:[\w-]+ )?(?:interview|role|post|test)\b)(?:[^.!?\n]{0,50}?\b(?:job|position|offer) (?:is|has been) (?:now )?(?:confirmed|approved|ready|yours|reserved)\b)?"),
+            pattern(r"\byour (?:job|position) (?:is|has been) (?:now |already )?(?:confirmed|approved|reserved)\b(?![^.!?\n]{0,40}?\b(?:as|for the|role|interview)\b)(?=[^\n]{0,40}?\b(?:reply|send|type|text|say) (?:with )?['\"]?(?:yes|ok|okay|1|confirm|interested)\b)"),
             pattern(r"\b(?:application|applicati0n|cv|resume|review)\b[^.!?\n]{0,40}?\b(?:has|have|was|been|is) (?:been )?(?:approved|passed)\b|\bpassed your (?:job |resume |cv )*application\b"),
         ],
     ),
@@ -394,7 +417,9 @@ RULES = [
         explanation="Links to an offer or interview letter are often used to collect your details or install a harmful app. Ask for the letter from the company's own email address.",
         scam_type=None,
         patterns=[
-            pattern(r"\b(?:download|open|view|get|collect)\b[^.!?\n]{0,30}?\b(?:letter|contract)\b[^.!?\n]{0,40}?(?:\bclick|\blink\b|<url>|https?:|\[link\])"),
+            # The address itself is left to the link rules, so an odd link counts as a sign of its own.
+            pattern(r"\b(?:open|click|tap|press|follow|visit|use)(?: on)? (?:this|the|that|below|our)(?: below| given| attached)? link\b[^.!?\n]{0,40}?\b(?:letter|contract)\b"),
+            pattern(r"\b(?:download|open|view|get|collect)\b[^.!?\n]{0,30}?\b(?:letter|contract)\b[^.!?\n]{0,40}?(?:\bclick|\blink\b|<url>|\[link\]|(?=[\s:,-]*https?:))"),
             pattern(r"\b(?:for|more|further|kindly) (?:more |the |further )*(?:info\w*|details?)\b[^.!?\n]{0,50}?(?:\bclick[ -]?(?:here|<url>|on)|\bopen the link|\bclick the link)"),
             pattern(r"\bclick (?:here|the link|on the link|this link|to)\b[^.!?\n]{0,40}?\b(?:contact|consult\w*|more info|details|letter|share your details|get)\b"),
         ],
