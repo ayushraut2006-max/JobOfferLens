@@ -28,6 +28,7 @@ def test_home_page_has_message_box_and_notice():
         "/static/practice.css",
         "/static/practice.js",
         "/static/samples.js",
+        "/static/island.js",
         "/static/screener.js",
         "/static/result.js",
         "/static/help.js",

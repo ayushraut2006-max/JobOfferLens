@@ -136,7 +136,7 @@ function showHint() {
   const line = underline(messageView, sentenceAround(MESSAGES[current], nextHidden(round)));
   // The underline cannot be heard, so read the sentence out.
   practiceStatus.append(element("span", "visually-hidden", ` ${line.textContent}`));
-  if (!calmMotion.matches) line.animate({ backgroundSize: ["0% 3px", "100% 3px"] }, { duration: 500, easing: "ease-out" });
+  if (!calmMotion.matches) line.animate({ backgroundSize: ["0% 3px", "100% 3px"] }, { duration: 800, easing: "ease-in-out" });
 }
 
 function open(place) {
@@ -156,7 +156,7 @@ function goTo(place) {
   window.scrollTo({ top: 0, behavior: "instant" });
   messageView.focus({ preventScroll: true });
   // The card stays where it is, and the new message fades in, as on the Screener.
-  if (!calmMotion.matches) messageView.animate({ opacity: [0, 1] }, { duration: 300, easing: "ease-out" });
+  if (!calmMotion.matches) messageView.animate({ opacity: [0, 1] }, { duration: 700, easing: "ease-out" });
 }
 
 async function tryWord(button) {

@@ -43,7 +43,7 @@ function changeView(update) {
   update();
   if (calmMotion.matches) return;
 
-  const timing = { duration: 300, easing: "ease-out" };
+  const timing = { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
   // At most 60 pixels, because the old card may be far off screen on a phone.
   const distance = Math.max(-60, Math.min(60, before - cardTop()));
   // Moves the reasons with the card, so the lines between them stay joined.

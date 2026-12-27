@@ -105,9 +105,9 @@
   }
 }
 
-/* Keeps a new reason clear of the menu at the bottom of a phone. */
+/* Keeps a new reason clear of the notice at the bottom of a phone. */
 .practice .reason {
-  scroll-margin-bottom: calc(var(--nav-height) + 1rem);
+  scroll-margin-bottom: calc(var(--notice-height) + 1rem);
 }
 
 /* One reason needs no arrows. */

@@ -262,9 +262,9 @@ function playReasons(latest = null) {
   const play = (part, frames, delay, duration, easing) =>
     opening.push(part.animate(frames, { delay, duration, easing, fill: "backwards" }));
   // Many marks follow each other faster, so nobody waits long.
-  const gap = Math.min(150, 600 / marks.length);
+  const gap = Math.min(200, 700 / marks.length);
   // A whole message first gets time to glide into place.
-  const markStart = (place) => (all ? 200 : 0) + place * gap;
+  const markStart = (place) => (all ? 300 : 0) + place * gap;
 
   marks.forEach((mark, place) => {
     const color = getComputedStyle(mark).backgroundColor;
@@ -276,25 +276,25 @@ function playReasons(latest = null) {
     play(mark, [
       { ...fill, backgroundSize: "0% 100%", borderColor: "transparent" },
       { ...fill, backgroundSize: "100% 100%" },
-    ], markStart(place), 350, "ease-out");
+    ], markStart(place), 550, "ease-out");
   });
 
   const reasons = allReasons().filter((reason) => all || Number(reason.dataset.flag) === latest);
   const joined = oneAtATime() ? [active] : reasons.map((reason) => reason.dataset.flag);
-  const lineStart = 200 + Math.max(...joined.map((flag) => markStart(marks.indexOf(findMarks(flag)[0]))));
-  const lineEnd = lineStart + 250;
+  const lineStart = 300 + Math.max(...joined.map((flag) => markStart(marks.indexOf(findMarks(flag)[0]))));
+  const lineEnd = lineStart + 400;
   if (all || lines.children.length === 1) {
-    if (lines.children.length > 0) play(lines, { clipPath: lineReveal() }, lineStart, 250, "linear");
+    if (lines.children.length > 0) play(lines, { clipPath: lineReveal() }, lineStart, 400, "linear");
   } else {
     // The older line must not disappear, so only the new one fades in.
     const line = lines.querySelector(`[data-flag="${latest}"]`);
-    if (line) play(line, { opacity: [0, 1] }, lineStart, 250, "linear");
+    if (line) play(line, { opacity: [0, 1] }, lineStart, 400, "linear");
   }
 
   reasons.forEach((reason, place) => {
     const fromRight = wideScreen.matches && reason.parentElement.id === "reasons-left";
     const clipPath = [fromRight ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", "inset(0)"];
-    play(reason, { clipPath }, lineEnd + (oneAtATime() ? place * gap : 0), 350, "ease-out");
+    play(reason, { clipPath }, lineEnd + (oneAtATime() ? place * gap : 0), 600, "ease-out");
   });
 }
 

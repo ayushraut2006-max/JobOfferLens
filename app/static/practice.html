@@ -10,32 +10,28 @@
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="stylesheet" href="/static/practice.css">
   <script src="/static/practice.js" type="module"></script>
+  <script src="/static/island.js" type="module"></script>
 </head>
 <body class="practice">
   <header class="site-header">
-    <a class="brand" href="/">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <path class="logo-back" d="M0 0h32v32H0z"/>
-        <path class="logo-text" d="M6 8h16v3H6zM6 14.5h10v3H6zM6 21h13v3H6z"/>
-        <path class="logo-mark" d="M18 13.5h8v5h-8z"/>
-      </svg>
-      <span class="brand-name">JobOfferLens</span>
-    </a>
-    <nav class="main-nav" aria-label="Main">
-      <a href="/">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/></svg>
-        <span class="wide-only">Screener</span><span class="narrow-only">Check</span>
+    <div class="island glass" id="island">
+      <a class="brand" href="/">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <circle class="logo-back" cx="16" cy="16" r="16"/>
+          <path class="logo-text" d="M6 8h16v3H6zM6 14.5h10v3H6zM6 21h13v3H6z"/>
+          <path class="logo-mark" d="M18 13.5h8v5h-8z"/>
+        </svg>
+        <span class="fold brand-name"><span>JobOfferLens</span></span>
       </a>
-      <a href="/practice" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
-        Practice
-      </a>
-      <a href="/evidence">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg>
-        <span>Evidence<span class="wide-only"> &amp; limitations</span></span>
-      </a>
-    </nav>
-    <p class="notice">Not proof or an accusation. English only.</p>
+      <nav class="main-nav" aria-label="Main">
+        <a href="/">Screener</a>
+        <a href="/practice" aria-current="page">Practice</a>
+        <a href="/evidence">Evidence</a>
+      </nav>
+    </div>
+    <div class="notice glass">
+      <p>Not proof or an accusation. English only.</p>
+    </div>
   </header>
 
   <main>
