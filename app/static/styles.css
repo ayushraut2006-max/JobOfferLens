@@ -225,6 +225,11 @@ svg {
   background: rgb(34 71 199 / 14%);
 }
 
+/* The same highlight, until island.js adds the one that moves. */
+.main-nav:not(:has(.nav-highlight)) [aria-current] {
+  background: rgb(34 71 199 / 14%);
+}
+
 /* The narrowest phones. */
 @media (max-width: 22rem) {
   .main-nav {
