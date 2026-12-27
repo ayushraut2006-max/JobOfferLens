@@ -68,6 +68,49 @@ def test_no_payment_request(message):
 @pytest.mark.parametrize(
     "message",
     [
+        "We will pay your travel cost of Rs 1,840 for the interview.",
+        "We have approved Rs 950 for your interview travel. The money will be credited to your account on Friday.",
+        "Your train fare of ₹640 for the interview will be reimbursed to your bank account.",
+        "Your cab bill of Rs 420 for the interview was approved by HR.",
+        "The company will reimburse your hotel bill of Rs 2,300 for the interview.",
+        "Your travel cost of Rs 1,840 for the interview will be reimbursed. Please send your ticket to HR.",
+        "Your travel cost of Rs. 1,840 for the interview has been approved. Submit the bill before Friday.",
+        "Rs 1,200 for your interview travel was refunded to your account.",
+        "We will refund your travel cost of Rs 900 for the interview.",
+        "Your travel claim is approved. We will transfer Rs 1,200 for the interview to your account.",
+    ],
+)
+def test_money_paid_to_the_candidate_is_not_a_request(message):
+    assert codes(message) == set()
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Pay Rs 500 for the job, we will refund it later.",
+        "Pay Rs 500, we will refund it later.",
+        "Your travel cost of Rs 1,840 for the interview must be paid first. We will pay it back after joining.",
+        "Interview travel charges Rs 1,840. We will refund it into your account.",
+        "Your registration fee of Rs 500 has been approved. We will pay it into your account.",
+        "Your travel cost of Rs 1,840 for the interview is approved. Pay Rs 200 processing fee to receive it.",
+        "Send Rs 900 for the interview travel booking. The company will reimburse it.",
+        "To join the company pay Rs 500 for the interview travel.",
+        "Contact HR, send Rs 500 for interview travel today.",
+        "Your travel allowance is approved. Give Rs 300 for the interview slot to our agent.",
+        "Your travel cost of Rs 1,840 for the interview is approved. Google Pay Rs 200 to our agent.",
+        "We have approved your job. Rs 750 for the interview ticket, clear it today.",
+        "Hotel bill of Rs 900 for the interview is yours to clear today, HR has approved it.",
+        "Your travel cost of Rs 900 for the interview will be paid by you.",
+        "Deposit Rs 1,500 for your travel ticket, it will be credited with your first salary.",
+    ],
+)
+def test_a_promised_refund_is_still_a_request(message):
+    assert strong_codes(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
         "Recharge ₹2,000 to continue with today's tasks.",
         "Deposit ₹500 to unlock the higher commission level.",
         "Your account has a negative balance, please clear it to withdraw.",

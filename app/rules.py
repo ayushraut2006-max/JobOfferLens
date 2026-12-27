@@ -3,12 +3,14 @@
 import re
 from typing import Literal, NamedTuple
 
-from app.context import is_denied
+from app.context import is_denied, is_repaid_expense
 from app.schemas import RedFlag
 from app.text import plain
 
 # Enough to show a repeated request without filling the page with the same reason.
 MAX_FLAGS_PER_RULE = 2
+# These rules look for money the candidate pays, so money paid to the candidate is not a sign.
+FEE_RULES = {"GOVERNMENT_JOB_FEE", "VISA_FEE", "PAY_FIRST"}
 
 
 class Rule(NamedTuple):
@@ -415,7 +417,7 @@ def find_flags(message: str) -> list[RedFlag]:
         spans: list[tuple[int, int]] = []
         found = sorted(match.span() for wanted in rule.patterns for match in wanted.finditer(text))
         for start, end in found:
-            if is_denied(text, start, end):
+            if is_denied(text, start, end) or rule.code in FEE_RULES and is_repaid_expense(text, start, end):
                 continue
             if leading := LEADING_WORDS.match(text, start, end):
                 start = leading.end()
