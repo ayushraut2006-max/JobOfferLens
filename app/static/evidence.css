@@ -156,9 +156,33 @@
   overflow-wrap: anywhere;
 }
 
-.mistakes strong,
-.mistakes q {
+.mistakes q,
+.mistakes span {
   display: block;
+}
+
+.mistakes q {
+  font-weight: 600;
+}
+
+.scores details {
+  max-width: 42rem;
+  margin-top: 2rem;
+}
+
+.scores summary {
+  padding: 0.75rem 0;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.terms li {
+  margin-top: 0.5rem;
+}
+
+.reasons-why h3 {
+  margin-top: 1.5rem;
 }
 
 .limits {
@@ -198,7 +222,8 @@
     font-size: 1.25rem;
   }
 
-  .data-columns {
+  .data-columns,
+  .reasons-why {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5rem;

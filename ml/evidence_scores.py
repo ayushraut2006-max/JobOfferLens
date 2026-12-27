@@ -102,17 +102,26 @@ def rates(result: dict) -> str:
     return table(["", "Recall", "Precision", "F1", "False warnings"], rows)
 
 
-def examples(mistakes: list[dict]) -> str:
+def examples(mistakes: list[dict], result: dict) -> str:
+    if not mistakes:
+        return ""
+    scores = measure(result["both"])
+    wrong = scores["missed"] + scores["false_alarms"]
     items = []
     for mistake in mistakes:
-        kind = "Scam" if mistake["label"] == "scam" else "Genuine message"
+        label = "scam" if mistake["label"] == "scam" else "genuine"
         items.append(
-            f"<li><strong>{kind}, result: {BAND_NAMES[mistake['risk_band']]}</strong>"
-            f"<q>{escape(mistake['text'])}</q> {escape(mistake['reason'])}</li>"
+            f"<li><q>{escape(mistake['text'])}</q>"
+            f"<span><b>Dataset says:</b> {label}. <b>Our tool said:</b> {BAND_NAMES[mistake['risk_band']]}.</span>"
+            f"<span><b>Why:</b> {escape(mistake['reason'])}</span></li>"
         )
-    if not items:
-        return ""
-    return "<h3>Some messages it got wrong</h3>\n<p>Personal details are removed.</p>\n<ul class=\"mistakes\">\n" + "\n".join(items) + "\n</ul>"
+    return (
+        "<h3>Some messages it got wrong</h3>\n"
+        "<p><strong>How we found them:</strong> once the rules and the model were final, we ran every test message through the tool one time. "
+        "We compared each result with the answer in the dataset, then read the ones that did not match. "
+        f"These are {len(mistakes)} of the {wrong}. Personal details are removed.</p>\n"
+        '<ul class="mistakes">\n' + "\n".join(items) + "\n</ul>"
+    )
 
 
 def section(title: str, intro: str, result: dict, mistakes: list[dict], note: str = "") -> str:
@@ -130,17 +139,27 @@ def section(title: str, intro: str, result: dict, mistakes: list[dict], note: st
         <div class="data-columns">
           <div>
             <h3>What each part adds</h3>
+            <p>We ran the same messages three times: with the whole tool, with only the rules, and with only the text model.</p>
             {comparison(result)}
-            <h3>Every result the tool gave</h3>
-            {confusion(result)}
           </div>
           <div>
-            <h3>Rates</h3>
-            <p>Recall is the share of scams that got a warning. Precision is the share of warnings that were about scams.</p>
-            {rates(result)}
+            <h3>Every result the tool gave</h3>
+            <p>High risk and Verify first are warnings. A scam in any other row was missed.</p>
+            {confusion(result)}
           </div>
         </div>
-        {examples(mistakes)}
+        <details>
+          <summary>Detailed rates: recall, precision and F1</summary>
+          <ul class="terms">
+            <li><strong>Recall:</strong> of all the scams, how many got a warning. Higher is better.</li>
+            <li><strong>Precision:</strong> of all the warnings, how many were about real scams. Higher is better.</li>
+            <li><strong>F1:</strong> one score that combines recall and precision. It is high only when both are high.</li>
+            <li><strong>False warnings:</strong> of all the genuine messages, how many got a warning. Lower is better.</li>
+            <li><strong>Likely range:</strong> a small test can be lucky or unlucky, so the true share is probably somewhere in this range.</li>
+          </ul>
+          {rates(result)}
+        </details>
+        {examples(mistakes, result)}
       </div>
     </section>"""
 
@@ -165,7 +184,7 @@ def build(results: dict | None, mistakes: dict[str, list[dict]], splits: dict) -
             section(
                 "A second, separate test",
                 f"These {splits['eval_naukrishield']['rows']} messages come from a dataset that does not say if they are real, "
-                "so we do not mix them with the scores above. Some training messages came from the same dataset, so this test is easier.",
+                "so we keep them apart from the scores above. The result looks better because the test is small and easier: some training messages came from the same dataset. The first test is the one to trust.",
                 results["eval_naukrishield"],
                 mistakes.get("eval_naukrishield", []),
             ),

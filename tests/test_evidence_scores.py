@@ -62,6 +62,14 @@ def test_the_second_test_is_not_under_real_messages():
     assert "2 of 3" in second and "does not say if they are real" in second
 
 
+def test_each_mistake_says_how_it_was_found_and_why():
+    page = evidence_scores.build(RESULTS, MISTAKES, SPLITS)
+    # 2 missed scams and 1 false warning.
+    assert "These are 1 of the 3." in page
+    assert "<b>Dataset says:</b> scam. <b>Our tool said:</b> No clear scam signals." in page
+    assert "<b>Why:</b> No sign we know." in page
+
+
 def test_quoted_messages_cannot_add_html():
     assert "Join &lt;b&gt;today&lt;/b&gt;" in evidence_scores.build(RESULTS, MISTAKES, SPLITS)
 
