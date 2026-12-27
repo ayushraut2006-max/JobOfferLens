@@ -15,12 +15,22 @@ function highlightLink(link) {
   highlight.style.transform = `translateX(${link.offsetLeft}px)`;
 }
 
+// Each page opens with the highlight already on its own link. It slides only when the visitor moves it.
+function placeHighlight() {
+  highlight.style.transition = "none";
+  highlightLink(currentLink);
+  // Reading the width applies the new place before sliding is switched on again.
+  void highlight.offsetWidth;
+  highlight.style.transition = "";
+}
+
 function measure() {
   const last = links.at(-1);
   island.style.setProperty("--menu-width", `${last.offsetLeft + last.offsetWidth}px`);
-  highlightLink(currentLink);
+  placeHighlight();
 }
 
+measure();
 // Links change size when the font arrives and on other screen sizes.
 const sizes = new ResizeObserver(measure);
 for (const link of links) {
@@ -41,6 +51,11 @@ document.addEventListener("pointerdown", (event) => {
   if (!island.contains(event.target)) island.classList.remove("menu-open");
 });
 
+function bringBack() {
+  document.body.classList.remove("leaving");
+  placeHighlight();
+}
+
 // The old page fades out before the next one opens. Without this script, links open at once.
 let leaving = 0;
 document.addEventListener("click", (event) => {
@@ -56,9 +71,11 @@ document.addEventListener("click", (event) => {
   leaving = setTimeout(() => {
     location.href = link.href;
     // If loading is stopped or very slow, bring this page back instead of leaving it empty.
-    leaving = setTimeout(() => document.body.classList.remove("leaving"), 3000);
+    leaving = setTimeout(bringBack, 3000);
   }, 280);
 });
 
-// The Back button can bring back a page exactly as it was left: faded out.
-window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+// The Back button can bring back a page exactly as it was left: faded out, with the highlight on another link.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) bringBack();
+});
