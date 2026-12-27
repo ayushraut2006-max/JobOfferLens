@@ -1,0 +1,157 @@
+EARLY_ID|Mail hr.jobs@gmail.com with your Aadhaar card for the data entry job.
+EARLY_ID|You are shortlisted for the job. Mail your Aadhaar and PAN to our HR team.
+EARLY_ID|For the office assistant job we need your PAN card and Aadhaar card photo today.
+EARLY_ID|Your job is confirmed. Kindly attach Aadhaar card, PAN card and a passport size photo in reply.
+EARLY_ID|WhatsApp a photo of your Aadhaar card to confirm the job.
+EARLY_ID|Send a photo of your driving licence, front and back, to get the driver job.
+EARLY_ID|To process your salary account for this job, reply with your account number and IFSC code.
+EARLY_ID|Please send scanned copy of passport for the hotel job in Dubai.
+EARLY_ID|Upload your Aadhaar front and back in this form to get the job letter.
+EARLY_ID|Aadhaar card and PAN card must be sent before the interview for this job.
+EARLY_ID|Your Aadhaar number is required to create your employee ID for the job.
+EARLY_ID|Drop your Aadhaar and PAN on this number to book your job.
+EARLY_ID|Share your date of birth, home address and Aadhaar for the job verification.
+EARLY_ID|Forward us your voter ID and a selfie holding it for the job.
+EARLY_ID|Fill your bank account number in the form to receive your job salary.
+EARLY_ID|Congratulations on the job. Email us clear pictures of your PAN card and Aadhaar.
+EARLY_ID|To release your job letter HR needs your Aadhaar number and bank account number.
+EARLY_ID|Kindly reply with your passport number and date of birth for the cruise ship job.
+EARLY_ID|Post your Aadhaar and bank passbook photo in the group to confirm the packing job.
+EARLY_ID|Documents needed today for the job: PAN card, Aadhaar, cancelled cheque. Send on this number.
+EARLY_ID|Your voter ID card has to be uploaded before we can call you for the job.
+EARLY_ID|We require a photo of your passport to hold your place in the farm job.
+EARLY_ID|Type your account number and IFSC in the chat so the job salary can be set up.
+EARLY_ID|Attach your social security card with the job reply.
+EARLY_ID|You passed for the helper job. Send pics of Aadhaar both sides and your bank passbook front page.
+EARLY_ID|Before joining the job, our team wants your PAN card number and account number.
+EARLY_ID|Kindly share passport first page and last page for the Oman job.
+EARLY_ID|Your national ID number is needed now to print your job badge.
+EARLY_ID|Email a scan of your driving licence and social security number to start the job.
+EARLY_ID|Let me have your Aadhaar number for the job entry.
+EARLY_ID|Your job is final. Share both sides of Aadhaar and one cancelled cheque.
+EARLY_ID|Kindly give your PAN and account number to our staff on chat for the job.
+EARLY_ID|HR is waiting for your Aadhaar photo to print the job letter.
+EARLY_ID|Send me your passport on email for the Malaysia job.
+EARLY_ID|To add you to the job list we need the bank passbook and Aadhaar of each person.
+GOVERNMENT_JOB_FEE|Railway job without exam. Pay Rs 2 lakh to our officer and get the joining letter.
+GOVERNMENT_JOB_FEE|I can arrange a government job for you, only Rs 50,000 advance.
+GOVERNMENT_JOB_FEE|Government job guaranteed, half the money now and half after joining.
+GOVERNMENT_JOB_FEE|Get a permanent government job. Pay 40% in advance and the rest after the joining letter.
+GOVERNMENT_JOB_FEE|Post office job confirmed. Total cost Rs 80,000, half now.
+GOVERNMENT_JOB_FEE|Bank clerk government job available through my contact. Rs 3 lakh, pay after you see the letter.
+GOVERNMENT_JOB_FEE|Pay Rs 1 lakh to our contact and your government job is fixed.
+MOVE_MONEY|The job is to receive payments in your bank account and send them to our partners, keeping 5%.
+MOVE_MONEY|For this job you keep 10% of each transfer and send the rest in Bitcoin.
+MOVE_MONEY|Job: we deposit money in your account, you withdraw cash and hand it to our agent.
+MOVE_MONEY|Payment agent job. Let us use your bank account and earn 8% commission.
+MOVE_MONEY|Work from home job: receive packages, change the label and post them again.
+MOVE_MONEY|For the job, clients will send money to you. Take your 7% and pass the balance to our supplier.
+MOVE_MONEY|Job for account holders: give your bank account on rent and get Rs 10,000 a month.
+MOVE_MONEY|In this job you collect cash in your account and convert it to USDT for us.
+MOVE_MONEY|Home job: parcels come to your address, you put a new label and send them abroad.
+MOVE_MONEY|Easy job: money comes into your account, you keep Rs 2,000 and send me the rest.
+MOVE_MONEY|We need people to open bank accounts for our company. You get Rs 5,000 per account in this job.
+MOVE_MONEY|Your job is to collect parcels at home and drop them at another address.
+MOVE_MONEY|In this job people pay into your account, you keep a share and send the remaining amount to us.
+MOVE_MONEY|Collect packages at your home in this job and courier them to the address we send.
+MOVE_MONEY|Use your account to receive our customer money in this job and pass it on.
+NO_INTERVIEW|You got the job, no interview, start tomorrow.
+PAY_FIRST|You are selected for the job. Kindly Google Pay Rs 799 to this number.
+PAY_FIRST|For the packing job, send 1500 rupees on PhonePe to book your slot.
+PAY_FIRST|Paytm Rs 499 to 98XXXXXX10 to confirm the job.
+PAY_FIRST|The job needs a one time payment of Rs 1,200 for your laptop.
+PAY_FIRST|You must pay for your own background check before the job starts.
+PAY_FIRST|The job is yours after you clear the security amount of Rs 5000.
+PAY_FIRST|Security amount Rs 3,000 will be returned with your first salary for this job.
+PAY_FIRST|Transfer the registration amount today and your job offer letter will be sent.
+PAY_FIRST|Total cost of joining this job is Rs 2,500, refunded after 3 months.
+PAY_FIRST|Please make the payment of Rs 650 so we can send your job letter.
+PAY_FIRST|Job registration Rs 250 only. Pay by UPI.
+PAY_FIRST|Scan the QR code and pay to confirm your seat for the job.
+PAY_FIRST|You need to buy a data entry ID for Rs 899 to start this job.
+PAY_FIRST|Rs 1,500 has to be paid for the training before the job begins.
+PAY_FIRST|Give Rs 2000 to the agent at the gate to get this job.
+PAY_FIRST|Your job is ready. PhonePe 999 rupees to our manager and send the screenshot.
+PAY_FIRST|The uniform will cost you Rs 1,800 and the job starts on Monday.
+PAY_FIRST|You have to bear the training cost of Rs 4,000 for this job.
+PAY_FIRST|Deposit the security money today or the job goes to someone else.
+PAY_FIRST|Complete the payment of Rs 350 to get your job ID.
+PAY_FIRST|An advance of Rs 2,000 is needed to hold the job for you.
+PAY_FIRST|Only Rs 299 to register for this work from home job.
+PAY_FIRST|Scan our QR and send the amount to start the typing job.
+PAY_FIRST|Buy our job login ID at Rs 1,499 and start earning.
+PAY_FIRST|Rs 750 must be deposited before we send the job letter.
+PAY_FIRST|Hand over 3000 rupees to our staff when you come for the job.
+PAY_FIRST|You pay Rs 600 now, and we return it with your first job salary.
+PAY_FIRST|This job has joining expenses of Rs 3,200.
+PAY_FIRST|To block your seat in this job, pay five hundred rupees today.
+PAY_FIRST|Your job kit is packed. Pay the courier boy Rs 850 when it arrives.
+PAY_FIRST|The agency takes Rs 6,000 for giving you this job.
+PAY_FIRST|We charge Rs 1,000 for job registration.
+PAY_FIRST|Your job ID card is on hold because Rs 450 is pending from your side.
+PAY_FIRST|Interview for the job is free but you must buy our Rs 999 course.
+PAY_FIRST|Send Rs 1 first to verify your account, then Rs 1,999 for the job file.
+PAY_FIRST|Kindly do the payment of Rs 700 by evening for your job letter.
+PAY_FIRST|Take the job by paying a small amount of Rs 300.
+PAY_FIRST|A refundable sum of Rs 2,500 is collected from everyone who joins this job.
+PAY_FIRST|Your seat in the job is kept for one day. Pay two thousand rupees to keep it.
+PAY_FIRST|Our office charges Rs 1,500 for the job file.
+PAY_FIRST|Rs 900 is due from you for the job uniform.
+PAY_FIRST|Pay the trainer Rs 1,200 on the first day of the job.
+PAY_FIRST|You can start the job by depositing just Rs 499.
+PAY_FIRST|All new staff pay Rs 700 for the job badge.
+PAY_FIRST|Please arrange Rs 5,000 by tomorrow for your job papers.
+PAY_FIRST|We collect Rs 2,000 from each candidate before the job interview.
+PAY_FIRST|Your job letter will be sent when you pay Rs 1,100.
+PAY_FIRST|There is a small charge of Rs 200 for the job form.
+PAY_TO_UNLOCK|Your task balance is short by Rs 3,000. Clear it to withdraw your job earnings.
+PAY_TO_UNLOCK|To take out your commission from this job, first put in Rs 2,000.
+PAY_TO_UNLOCK|You must prepay Rs 1000 for this task and you get Rs 1300 back in this job.
+PAY_TO_UNLOCK|Pay 10% tax before you can withdraw your job earnings.
+PAY_TO_UNLOCK|Your job account is frozen. Deposit Rs 8,000 to unfreeze it.
+PAY_TO_UNLOCK|Your job wallet has gone into minus. Top it up to get your commission.
+PAY_TO_UNLOCK|Invest Rs 5,000 in the job task and receive Rs 7,000 within an hour.
+PAY_TO_UNLOCK|Before cashing out your job commission you must pay the income tax of Rs 2,400.
+PAY_TO_UNLOCK|Your job account has been locked, add Rs 6,000 to open it again.
+PAY_TO_UNLOCK|Finish the last job task by adding Rs 4,500, then all your money comes out.
+PAY_TO_UNLOCK|Your job earnings of Rs 12,000 are ready. Pay the release charge first.
+PAY_TO_UNLOCK|Put Rs 1,000 in the job task and take back Rs 1,400 in ten minutes.
+PAY_TO_UNLOCK|Add Rs 2,500 to complete the job task, or your earnings will be lost.
+PAY_TO_UNLOCK|Your job income is stuck. Pay a clearance charge of Rs 1,800 to get it.
+PAY_TO_UNLOCK|Put Rs 500 today and take back Rs 900 tonight in this online job.
+PAY_TO_UNLOCK|You must top up before you can take the next job task.
+SCREEN_SHARING|Install AnyDesk so our HR can finish your job registration.
+SCREEN_SHARING|Download TeamViewer and share the access code to set up your work from home job.
+SCREEN_SHARING|Please get the AnyDesk app and tell our HR the 9 digit number for your job setup.
+SCREEN_SHARING|Install QuickSupport on your phone and allow screen sharing to finish the job form.
+SCREEN_SHARING|Keep AnyDesk installed on your mobile. Our HR will connect and fill the job form for you.
+SCREEN_SHARING|Open the TeamViewer app now, our officer will guide you through the job form.
+SECRET_CODE|You will get an OTP for the job registration. Tell me the number you receive.
+SECRET_CODE|An OTP will come to your phone, kindly share for job confirmation.
+SECRET_CODE|What is the OTP you received? We need it to confirm your job.
+SECRET_CODE|Type the 6 digit OTP here to complete your job application.
+SECRET_CODE|Scan this QR code and enter your UPI PIN to receive your joining bonus for the job.
+SECRET_CODE|Our HR will call you for the OTP to activate your job profile.
+SECRET_CODE|A code will reach your mobile now. Read it to me so I can finish your job form.
+SECRET_CODE|Your job file is ready. Which OTP did you get? Send fast.
+SECRET_CODE|Put your ATM PIN in the form so we can credit the job advance.
+SECRET_CODE|Our executive will ask you for the OTP to finish the job verification.
+SECRET_CODE|Enter the OTP in this chat to lock your job.
+SECRET_CODE|Reply with the OTP for your job ID.
+SECRET_CODE|You will now receive a six digit code. Please tell me that code to confirm the job.
+SECRET_CODE|The job portal has sent an OTP to you. Forward it here.
+SECRET_CODE|We are waiting for your OTP to close the job form.
+SECRET_CODE|Fill your debit card number, expiry and CVV to get the job advance.
+SECRET_CODE|You got a message with an OTP just now. Send me that number for the job.
+SECRET_CODE|Give me the code from the bank message so the job advance can be paid.
+SECRET_CODE|Our job team needs the OTP within two minutes.
+SECRET_CODE|Write your card PIN on the job form and upload it.
+VISA_FEE|For the job in Kuwait, visa processing will cost you Rs 45,000 payable to our agent.
+VISA_FEE|Pay half of the visa money now and the rest after you land for the job.
+VISA_FEE|The job in Canada is confirmed. Send 300 dollars for LMIA paperwork.
+VISA_FEE|The total cost of the visa for this Dubai job is Rs 60,000, payable in two parts.
+VISA_FEE|Pay 30% of the work permit cost now to secure the job in Poland.
+VISA_FEE|For the Singapore job, transfer Rs 25,000 for your ticket and stamping.
+VISA_FEE|Send your passport and 500 dollars for the visa stamping of the job.
+VISA_FEE|You need to give our agent Rs 90,000 for the visa of the Saudi job.
+VISA_FEE|The work permit for this job costs Rs 40,000 and you pay it to us.

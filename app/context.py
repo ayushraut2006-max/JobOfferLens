@@ -22,9 +22,17 @@ DENIED_AFTER = re.compile(
     r"|^[^.!?;\n]{0,25}\bexempt"
 )
 # "We cover your visa fee"
-THEY_PAY = re.compile(r"\b(?:we|company|employer)(?: will|'ll| shall| also| fully)* (?:cover|bear|sponsor|pay for|reimburse)s?\b[^,]{0,40}$|\bwe(?: will|'ll| also)* pay(?: the| your| any| all)+$")
+THEY_PAY = re.compile(
+    r"\b(?:we|company|employer)(?: will|'ll| shall| also| fully)* (?:cover|bear|sponsor|pay for|reimburse)s?\b[^,]{0,40}$"
+    r"|\b(?:we(?: will|'ll| also)* pay|(?:company|employer)(?: (?:will|shall|also|fully))+ pay|(?:company|employer) pays)(?: the| your| any| all| full)*$|\b(?:can|may) claim(?: back)?(?: up ?to)?$"
+    # "New staff get" + "Rs 700 for the uniform"
+    r"|\b(?:you|staff|employees|we|company)(?: will| can| also)* (?:gets?|receives?|gives?|provides?|be paid)(?: you| up ?to)*$|\ballowance of$"
+)
+# "The company will" + "pay for your training". Without "will" it may be an order: "to join the company pay the fee".
+THEY_WILL = re.compile(r"\b(?:we(?: will|'ll| shall| also| fully)*|(?:company|employer|client)(?: will| shall| also| fully)+)$")
+PAY_A_COST = re.compile(r"(?:pay|bear|cover) (?:for|half|\d+ ?%|the|your|all|any|full)\b")
 # Part of the job itself: "collecting security deposits from tenants"
-JOB_DUTY = re.compile(r"\b(?:collect|process|record|handl|manag|refund|review|reconcil)\w* (?:the |all |and |any )?(?:(?!your |this )[\w-]+ )?$")
+JOB_DUTY = re.compile(r"\b(?:collect|process|record|handl|manag|refund|review|reconcil)\w* (?:the |all |and |any )?(?:(?!your |this )[\w-]+ )?$|\b(?:ask|help|guid|assist|remind|tell)\w* (?:our |the )?(?:customers?|clients?|guests?|visitors?)(?: to)? $")
 QUESTION = re.compile(r"\b(?:is|are) there\b|\bdo (?:i|we) (?:need|have)\b|\b(?:should|must|why) (?:i|do i|we)\b|\bwhat (?:is|about)\b")
 WARNING = re.compile(
     r"\b(?:beware|be careful|be aware|be cautious|anyone|someone|anybody|any (?:person|agent|caller|call|message|email)"
@@ -48,6 +56,9 @@ def is_denied(text: str, start: int, end: int) -> bool:
         return True
     # The space stands for the one just before the evidence, which "before" has lost.
     if WARNING.search(before) or DENIED_AFTER.search(after) or THEY_PAY.search(before) or JOB_DUTY.search(before + " "):
+        return True
+
+    if PAY_A_COST.match(text, start) and THEY_WILL.search(before):
         return True
 
     denials = [found for found in DENIAL.finditer(before) if not NOT_A_DENIAL.match(before, found.end())]
