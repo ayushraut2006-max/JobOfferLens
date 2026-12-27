@@ -1,30 +1,7 @@
 import { clearResult, renderResult } from "./result.js";
+import { SAMPLES } from "./samples.js";
 
 const MAX_LENGTH = 10000;
-
-// Written for this project. They are not real messages or real companies.
-const SAMPLES = [
-  {
-    name: "Upfront fee",
-    text: "There is no registration fee for this work-from-home job. However, a refundable kit deposit of Rs 1,500 must be paid to confirm your seat. Contact HR on WhatsApp for details.",
-  },
-  {
-    name: "Paid tasks",
-    text: "Earn from home by completing simple tasks. Recharge your wallet with Rs 1,000 to unlock the VIP task and withdraw your commission.",
-  },
-  {
-    name: "OTP request",
-    text: "This is the HR manager. To set up your salary account before joining, please share the OTP sent to your phone in the next 10 minutes.",
-  },
-  {
-    name: "Chat-only recruiter",
-    text: "We have an opening for a backend developer. No interview is needed. Message our recruiter on Telegram today to receive your offer letter.",
-  },
-  {
-    name: "Ordinary interview",
-    text: "Thank you for applying for the data analyst role. Your interview is on Tuesday at 11 AM at our office. Please bring a copy of your resume.",
-  },
-];
 
 const messageBox = document.getElementById("message");
 const messageCount = document.getElementById("message-count");
@@ -62,10 +39,11 @@ function setMessage(text, announcement = "") {
 function changeView(update) {
   const cardTop = () => document.querySelector("main:not([hidden]) :is(.message-box, .result-card)").getBoundingClientRect().top;
   const before = cardTop();
+  document.body.classList.add("view-changed");
   update();
   if (calmMotion.matches) return;
 
-  const timing = { duration: 300, easing: "ease-out" };
+  const timing = { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
   // At most 60 pixels, because the old card may be far off screen on a phone.
   const distance = Math.max(-60, Math.min(60, before - cardTop()));
   // Moves the reasons with the card, so the lines between them stay joined.

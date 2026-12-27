@@ -26,8 +26,25 @@
   --brown: #8a4b00;
   --muted: #4b5876;
   --line: #b3c5ec;
-  --nav-height: 4.25rem;
-  --header-height: 3.5rem;
+  /* On phones, the strip with the notice at the bottom. */
+  --notice-height: 2.75rem;
+  --header-height: 4rem;
+  /* The menu has a soft spring. Pages and results arrive fast and settle slowly. */
+  --spring: cubic-bezier(0.35, 1.1, 0.4, 1);
+  --glide: cubic-bezier(0.5, 0, 0.1, 1);
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0, 0.025, 0.089, 0.176, 0.275, 0.377, 0.477, 0.571, 0.656,
+      0.731, 0.795, 0.849, 0.894, 0.929, 0.957, 0.978, 0.994, 1.005,
+      1.012, 1.017, 1.019, 1.02, 1.019, 1.018, 1.016, 1.014, 1.012,
+      1.01, 1.009, 1.007, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001,
+      1
+    );
+  }
 }
 
 * {
@@ -44,7 +61,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   margin: 0;
-  padding-bottom: var(--nav-height);
+  padding-bottom: var(--notice-height);
   background: var(--page);
   color: var(--navy);
   font: 1.0625rem/1.45 "Anek Latin", system-ui, sans-serif;
@@ -95,45 +112,149 @@ svg {
   display: none;
 }
 
-/* Header: stays on screen, so the short notice is always visible. */
+/* Header: stays on screen, so the short notice is always visible. The page shows through around the island. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr auto;
+  place-items: center;
+  height: var(--header-height);
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+.glass {
+  border: 1px solid rgb(255 255 255 / 75%);
+  background: linear-gradient(rgb(255 255 255 / 86%), rgb(255 255 255 / 70%));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+}
+
+/* The menu. On phones it closes to the result once the title is out of view, and a tap opens it. */
+.island {
+  position: relative;
+  display: flex;
   align-items: center;
-  padding: 0.625rem 1rem;
-  background: var(--page);
+  height: 3.125rem;
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  box-shadow:
+    0 0.5rem 1.5rem rgb(20 34 75 / 18%),
+    0 1px 3px rgb(20 34 75 / 14%),
+    inset 0 1px 0 #ffffff,
+    inset 0 -0.5rem 0.75rem rgb(34 71 199 / 7%);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  height: 100%;
+  padding: 0 0.625rem 0 0;
+  border-radius: 9999px;
   color: inherit;
   font-size: 1.125rem;
   font-stretch: 110%;
   font-weight: 700;
-  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Folds away sideways. The text stays in place for screen readers. */
+.fold {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.fold > span {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 0.625rem;
+}
+
+.main-nav {
+  --link-space: 0.875rem;
+
+  position: relative;
+  display: flex;
+  /* island.js measures the links, because a spring needs a width in pixels. */
+  width: var(--menu-width, auto);
+  height: 2.25rem;
+  overflow: hidden;
+}
+
+.main-nav a {
+  position: relative;
+  flex: none;
+  padding: 0 var(--link-space);
+  border-radius: 9999px;
+  color: inherit;
+  line-height: 2.25rem;
   text-decoration: none;
 }
 
+.main-nav a:focus-visible {
+  outline-offset: -3px;
+}
+
+.main-nav [aria-current] {
+  font-weight: 700;
+}
+
+/* The current page keeps this line while the highlight visits another link. */
+.main-nav [aria-current]::after {
+  content: "";
+  position: absolute;
+  right: var(--link-space);
+  bottom: 0.125rem;
+  left: var(--link-space);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--blue);
+}
+
+.nav-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: rgb(34 71 199 / 14%);
+}
+
+/* The narrowest phones. */
+@media (max-width: 22rem) {
+  .main-nav {
+    --link-space: 0.5rem;
+  }
+}
+
+/* Phones: a strip at the bottom. Laptops: a small pill at the top right. */
 .notice {
-  grid-row: 2;
-  padding-left: 2.75rem;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--notice-height);
+  border-width: 1px 0 0;
+  border-color: var(--line);
+  /* Less see-through than the menu, so it is easy to read over any text. */
+  background: rgb(255 255 255 / 92%);
   font-size: 0.9375rem;
   line-height: 1.2;
 }
 
 .info-button {
-  grid-row: 1 / 3;
-  grid-column: 2;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-right: -0.5rem;
   padding: 0;
   background: none;
   color: inherit;
@@ -148,37 +269,6 @@ svg {
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.5rem;
-}
-
-/* Phone menu: fixed to the bottom of the screen. */
-.main-nav {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  height: var(--nav-height);
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.main-nav > * {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-top: 3px solid transparent;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-.main-nav [aria-current] {
-  border-color: var(--blue);
-  color: var(--blue);
-  font-weight: 700;
 }
 
 main {
@@ -371,45 +461,19 @@ dialog::backdrop {
     display: none;
   }
 
-  .site-header {
-    display: flex;
-    gap: 1.75rem;
-    height: var(--header-height);
-    padding: 0 2.5rem;
-  }
-
-  .main-nav {
-    position: static;
-    display: flex;
-    gap: 1.75rem;
-    height: auto;
-    border: 0;
-    background: none;
-  }
-
-  .main-nav > * {
-    display: block;
-    border-top: 0;
-    border-bottom: 3px solid transparent;
-    font-size: 1rem;
-  }
-
-  .main-nav [aria-current] {
-    border-color: var(--navy);
-    color: var(--navy);
-  }
-
-  .main-nav svg {
-    display: none;
-  }
-
   .notice {
-    margin-left: auto;
-    padding: 0;
+    position: absolute;
+    right: 1.5rem;
+    bottom: auto;
+    left: auto;
+    height: 2.875rem;
+    padding: 0 1rem;
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-radius: 9999px;
   }
 
-  .info-button {
-    margin-left: -1.5rem;
+  .notice:has(button) {
+    padding-right: 0.125rem;
   }
 
   main {
@@ -773,10 +837,11 @@ mark.weak {
 }
 
 /* Header while a result is open. */
+/* Round, with the same space on every side, so it sits in the end of the island. */
 .logo {
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   stroke: none;
 }
 
@@ -793,28 +858,47 @@ mark.weak {
 }
 
 .brand-band {
-  display: none;
+  grid-template-columns: 0fr;
 }
 
-/* On screen only: a saved PDF always shows our name. */
-@media screen {
+.brand-band > span {
+  padding-left: 0;
+}
+
+/* On screen only: a saved PDF always shows our name. Phones have no room for it beside the menu. */
+@media screen and (min-width: 62rem) {
   .title-passed .brand-band {
-    display: inline;
+    grid-template-columns: 1fr;
   }
 
-  /* Hidden from view only, so screen readers still hear where the link goes. */
+  .title-passed .brand-band > span {
+    padding-left: 0.625rem;
+  }
+
   .title-passed .brand-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    grid-template-columns: 0fr;
+  }
+
+  .title-passed .brand-name > span {
+    padding-left: 0;
   }
 }
 
-.title-passed .site-header {
+.title-passed .island {
+  border-color: rgb(255 255 255 / 45%);
   background: var(--band);
+  box-shadow:
+    0 0.5rem 1.5rem rgb(20 34 75 / 25%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
   color: #ffffff;
+}
+
+.title-passed .nav-highlight {
+  background: rgb(255 255 255 / 20%);
+}
+
+.title-passed .main-nav [aria-current]::after {
+  background: #ffffff;
 }
 
 .title-passed .logo-back {
@@ -1217,7 +1301,7 @@ mark.weak {
 
 /* Blue does not show up on the dark or coloured areas. */
 .jump-links :focus-visible,
-.title-passed .site-header :focus-visible {
+.title-passed .island :focus-visible {
   outline-color: var(--yellow);
 }
 
@@ -1226,8 +1310,80 @@ mark.weak {
     scroll-behavior: smooth;
   }
 
-  .site-header {
-    transition: background-color 0.3s;
+  .island {
+    transition: background-color 0.6s, border-color 0.6s, color 0.6s;
+  }
+
+  .main-nav {
+    transition: width 1.3s var(--spring);
+  }
+
+  .main-nav > * {
+    transition: opacity 0.5s 0.2s, filter 0.5s 0.2s;
+  }
+
+  .main-nav .nav-highlight {
+    transition: opacity 0.5s 0.2s, filter 0.5s 0.2s, transform 0.8s var(--spring), width 0.8s var(--spring);
+  }
+
+  .fold {
+    transition: grid-template-columns 0.9s var(--glide);
+  }
+
+  .fold > span {
+    transition: padding 0.9s var(--glide), opacity 0.5s 0.2s, filter 0.5s 0.2s;
+  }
+
+  /* island.js fades the old page out before it opens the next one. */
+  .leaving main,
+  .leaving .site-footer p {
+    opacity: 0;
+    transition: opacity 0.28s ease-in;
+  }
+
+  /* A page arrives part by part. After that, screener.js moves the parts itself. */
+  body:not(.view-changed) main > * {
+    animation: arrive 0.9s var(--settle) backwards;
+  }
+
+  body:not(.view-changed) main > :nth-child(2) {
+    animation-delay: 0.09s;
+  }
+
+  body:not(.view-changed) main > :nth-child(n + 3) {
+    animation-delay: 0.18s;
+  }
+
+  body:not(.view-changed) .site-footer p {
+    animation: fade-in 0.9s 0.18s ease-out backwards;
+  }
+
+  dialog[open]::backdrop,
+  #info-dialog[open] {
+    animation: fade-in 0.45s ease-out;
+  }
+
+  .sheet[open] {
+    animation: sheet-up 0.6s var(--settle);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
   }
 }
 
@@ -1245,40 +1401,43 @@ mark.weak {
     scrollbar-gutter: stable;
   }
 
-  /* A thin line, because the page scrolls under a header of the same color. */
-  .site-header {
-    box-shadow: 0 1px var(--line);
-  }
-
-  body[data-band] .site-header {
-    box-shadow: 0 1px rgb(255 255 255 / 35%);
-  }
-
   .samples h2 {
     color: var(--muted);
   }
 
-  /* On phones the band colour fills the top of the result from the start. */
-  body[data-band] .site-header {
-    background: var(--band);
-    color: #ffffff;
+  /* On phones the band colour also fills the space behind the island. */
+  .band {
+    box-shadow: 0 calc(-1 * var(--header-height)) var(--band);
   }
 
-  body[data-band] .logo-back {
-    fill: #ffffff;
+  /* The menu needs the whole width, so only the logo stays beside it. */
+  .fold {
+    grid-template-columns: 0fr;
   }
 
-  body[data-band] .logo-text {
-    fill: var(--navy);
+  .fold > span {
+    padding-left: 0;
+    opacity: 0;
+    filter: blur(4px);
   }
 
-  body[data-band] .logo-mark {
-    fill: var(--band);
+  .title-passed .island:not(.menu-open, :has(:focus-visible)) .main-nav {
+    width: 0;
   }
 
-  body[data-band] .info-button:focus-visible,
-  body[data-band] .brand:focus-visible {
-    outline-color: var(--yellow);
+  .title-passed .island:not(.menu-open, :has(:focus-visible)) .main-nav > * {
+    opacity: 0;
+    filter: blur(6px);
+  }
+
+  .title-passed .island:not(.menu-open, :has(:focus-visible)) .brand-band {
+    grid-template-columns: 1fr;
+  }
+
+  .title-passed .island:not(.menu-open, :has(:focus-visible)) .brand-band > span {
+    padding-left: 0.625rem;
+    opacity: 1;
+    filter: none;
   }
 
   /* These open from the help rows instead. */
@@ -1437,14 +1596,6 @@ mark.weak {
   #ml-note {
     padding: 0 2.5rem 1rem;
     text-align: center;
-  }
-
-  .title-passed .main-nav > * {
-    color: #ffffff;
-  }
-
-  .title-passed .main-nav [aria-current] {
-    border-color: #ffffff;
   }
 
   .jump-links {
@@ -1730,6 +1881,16 @@ mark.weak {
 
 /* Small laptops: the message card and the reply card need more of the width. */
 @media (min-width: 62rem) and (max-width: 75rem) {
+  /* Two lines, so the notice stays clear of the open menu. */
+  .notice p {
+    max-width: 11.5rem;
+    font-size: 0.875rem;
+  }
+
+  .notice {
+    right: 1rem;
+  }
+
   .result-columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr) minmax(0, 1fr);
     gap: 2rem;
@@ -1814,6 +1975,22 @@ mark.weak {
     background: none;
     color: var(--navy);
     text-align: left;
+  }
+
+  .glass {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .site-header {
+    display: block;
+    position: static;
+    height: auto;
   }
 
   .notice {

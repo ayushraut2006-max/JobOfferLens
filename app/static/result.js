@@ -1,7 +1,7 @@
-// Shows an analysis. Message text is only ever added as text, never as HTML.
+// Shows an analysis.
 
 import { showHelp } from "./help.js";
-import { startReasons } from "./reasons.js";
+import { element, markMessage, showReasons } from "./reasons.js";
 import { showHelpRows } from "./sheet.js";
 
 const BANDS = {
@@ -36,57 +36,6 @@ const BANDS = {
     advice: "What to do next",
   },
 };
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-// Returns the message as text with <mark> around the evidence. Positions from the API count whole
-// characters, as Python does, so split the same way: JavaScript would count an emoji as two.
-// Each mark lists the flags it belongs to, as positions in the flags array.
-export function markMessage(message, flags) {
-  const characters = Array.from(message);
-  const valid = flags.filter((flag) => characters.slice(flag.start, flag.end).join("") === flag.evidence);
-  // Cutting at every start and end handles phrases that overlap.
-  const cuts = [...new Set([0, characters.length, ...valid.flatMap((flag) => [flag.start, flag.end])])]
-    .sort((a, b) => a - b);
-
-  const output = document.createDocumentFragment();
-  for (let i = 0; i < cuts.length - 1; i += 1) {
-    const text = characters.slice(cuts[i], cuts[i + 1]).join("");
-    const covering = valid.filter((flag) => flag.start <= cuts[i] && flag.end >= cuts[i + 1]);
-    if (covering.length === 0) {
-      output.append(text);
-    } else {
-      const strong = covering.some((flag) => flag.severity === "strong");
-      const mark = element("mark", strong ? "strong" : "weak", text);
-      mark.dataset.flags = covering.map((flag) => flags.indexOf(flag)).join(" ");
-      output.append(mark);
-    }
-  }
-  return output;
-}
-
-function reasonItem(flag, index) {
-  const strong = flag.severity === "strong";
-  const item = element("li", strong ? "reason strong" : "reason weak");
-  item.dataset.flag = index;
-  const title = element("h2");
-  const button = element("button", "", flag.title);
-  button.type = "button";
-  title.append(button);
-  item.append(
-    element("p", "reason-kind", strong ? "Strong signal" : "Weaker signal"),
-    title,
-    // The line and the mark show this on screen, so it is only for screen readers.
-    element("p", "visually-hidden", `Words in the message: ${flag.evidence}`),
-    element("p", "", flag.explanation),
-  );
-  return item;
-}
 
 // The start of each next step that stands out. Advice that does not match is shown plain.
 const KEY_WORDS =
@@ -166,21 +115,6 @@ export function renderResult(message, result) {
   typesLine.textContent = `Possible scam type: ${types.join(", ")}`;
   typesLine.hidden = types.length === 0;
 
-  const messageView = document.getElementById("message-view");
-  messageView.replaceChildren(markMessage(message, result.red_flags));
-
-  // Strong signals go on the left and weaker ones on the right. If there is only one kind, split it in
-  // half. Phones show the left list and then the right one, so this order works there too.
-  const flags = [...result.red_flags].sort((a, b) => a.start - b.start);
-  const strong = flags.filter((flag) => flag.severity === "strong");
-  const weak = flags.filter((flag) => flag.severity !== "strong");
-  const mixed = strong.length > 0 && weak.length > 0;
-  const left = mixed ? strong : flags.slice(0, Math.ceil(flags.length / 2));
-  const right = mixed ? weak : flags.slice(Math.ceil(flags.length / 2));
-  const toItem = (flag) => reasonItem(flag, result.red_flags.indexOf(flag));
-  document.getElementById("reasons-left").replaceChildren(...left.map(toItem));
-  document.getElementById("reasons-right").replaceChildren(...right.map(toItem));
-
   const mlNote = document.getElementById("ml-note");
   mlNote.hidden = !result.ml.raised_band;
 
@@ -194,8 +128,7 @@ export function renderResult(message, result) {
   document.body.dataset.band = result.risk_band;
   document.getElementById("start-view").hidden = true;
   document.getElementById("result-view").hidden = false;
-  messageView.scrollTop = 0;
-  startReasons(result.red_flags.length);
+  showReasons(markMessage(message, result.red_flags), result.red_flags);
   window.scrollTo({ top: 0, behavior: "instant" });
   // Tells screen reader users the result, and starts keyboard users at the top of it.
   title.focus({ preventScroll: true });
