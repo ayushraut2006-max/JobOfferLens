@@ -1,5 +1,6 @@
 // Help under a result. Everything here stays in the browser: nothing is stored or sent.
 
+import { makeUntappable } from "./addresses.js";
 import { closeSheet } from "./sheet.js";
 
 // Only for messages about jobs. It stays for messages we could not read, because the user may still
@@ -65,8 +66,8 @@ function buildSummary(band, result) {
   return [
     `JobOfferLens result: ${band.title}`,
     band.lead,
-    ...list("Warning signs:", result.red_flags.map((flag) => `${flag.title}: "${flag.evidence}"`)),
-    ...list("Links in the message, not opened:", result.links.map((link) => `${link.text} (real website: ${link.site})`)),
+    ...list("Warning signs:", result.red_flags.map((flag) => `${flag.title}: "${makeUntappable(flag.evidence)}"`)),
+    ...list("Links in the message, not opened:", result.links.map((link) => makeUntappable(`${link.text} (real website: ${link.site})`))),
     ...list("What to do next:", result.next_steps),
     ...list("What we could not verify:", result.uncertainty),
     "",

@@ -26,7 +26,7 @@ UNSURE_ENDINGS = frozenset(
 SHORT_LINK_ENDINGS = frozenset("me ly gl gle gd gy".split())
 POINTS_TO_SITE = re.compile(r"\b(?:visit|website|site|link|portal|url|web|open|apply (?:at|on)|register (?:at|on)|log ?in (?:at|on|to))\W{0,3}(?:is )?$")
 # Names that look like addresses in job adverts.
-NOT_SITES = frozenset({"asp.net", "vb.net", "ado.net", "socket.io", "draw.io"})
+NOT_SITES = frozenset({"asp.net", "vb.net", "ado.net", "js.net", "socket.io", "draw.io"})
 
 # "company.co.in" is one name, and so is "someone.github.io": anyone can make a page there.
 SECOND_LEVEL = frozenset("co com org net gov ac edu nic res gen firm ind".split())
@@ -43,7 +43,9 @@ NAMES = LONG_NAMES + SHORT_NAMES
 # Words that turn a well-known name into a new, unrelated address: "amazonjobs-india.com".
 ADDED_WORD = r"(?:jobs?|careers?|hr|hiring|works?|recruit\w*|offers?|onboard\w*|pay|online|india|tasks?|shop|daily|earn\w*|login|verify|support|team|apply|portal|part|home|official)"
 # Real sites that would otherwise look borrowed.
-REAL_SITES = frozenset({"flipkartcareers.com", "amazonpay.in", "googleapis.com", "paytmpay.com", "linkedin.cn", "indeed-flex.com"})
+REAL_SITES = frozenset(
+    "amazon-adsystem.com amazon.science amazonpay.in facebookcareers.com flipkartcareers.com googleapis.com indeed-flex.com linkedin.cn microsoftonline.com paytmpay.com youtube-nocookie.com".split()
+)
 NAME_OWNERS_USE = frozenset("com org net jobs careers edu gov dev".split())
 OFTEN_ABUSED = frozenset("cc tk ml ga cf gq".split())
 
@@ -145,6 +147,12 @@ def uses_name(label: str, name: str) -> bool:
     )
 
 
+def fix_i_and_l(label: str, name: str) -> str:
+    """Write the name properly where i and l are swapped: "lnfosys-jobs" becomes "infosys-jobs"."""
+    start = label.replace("i", "l").find(name.replace("i", "l"))
+    return label if start < 0 else label[:start] + name + label[start + len(name) :]
+
+
 def lookalike_code(link: FoundLink) -> str | None:
     """Return what is misleading about an address, judging only how it is written."""
     if link.hides_site or "xn--" in link.host or not link.host.isascii():
@@ -156,6 +164,9 @@ def lookalike_code(link: FoundLink) -> str | None:
     swapped = name_label.translate(SWAPS)
     for spelling in {swapped, name_label.replace("1", "i"), swapped.replace("rn", "m"), swapped.replace("vv", "w")}:
         if spelling != name_label and any(uses_name(spelling, name) and name not in name_label for name in NAMES):
+            return "SWAPPED_LETTERS"
+        # Only for long names: "lbm" may well be another company, not a copy of "ibm".
+        if any(name not in name_label and uses_name(fix_i_and_l(spelling, name), name) for name in LONG_NAMES):
             return "SWAPPED_LETTERS"
 
     # The name alone, on an ending that companies use, is most likely their own site.
