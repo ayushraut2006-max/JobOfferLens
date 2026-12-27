@@ -34,6 +34,11 @@
   box-sizing: border-box;
 }
 
+/* The result is longer than the start page. Always showing the scrollbar stops a sideways jump. */
+html {
+  overflow-y: scroll;
+}
+
 body {
   display: flex;
   flex-direction: column;
@@ -207,8 +212,14 @@ h2 {
   background: var(--surface);
 }
 
-.message-box:focus-within {
-  outline: 2px solid var(--blue);
+/* One line around the whole card, only while someone is in the text box. */
+.message-box:has(textarea:focus) {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+}
+
+textarea:focus-visible {
+  outline: 0;
 }
 
 label {
@@ -221,7 +232,6 @@ textarea {
   height: 9rem;
   padding: 0;
   border: 0;
-  outline: 0;
   background: none;
   color: inherit;
   font: inherit;
@@ -555,17 +565,19 @@ body[data-band="SUSPICIOUS_VERIFY"] {
 }
 
 .band {
+  /* Room for a two-line title and a two-line sentence, whatever the result says. */
+  min-height: 11.625rem;
   padding: 1.25rem 1rem 1.5rem;
   background: var(--band);
   color: #ffffff;
 }
 
-/* Short titles are larger, so every title fills the width. */
+/* Every result uses the same size, so the message card below never moves. */
 #band-title {
   max-width: none;
   margin: 0 0 0.75rem;
   outline: 0;
-  font-size: clamp(2.5rem, calc(172vw / var(--characters)), 9rem);
+  font-size: max(2.5rem, 6.4vw);
 }
 
 #band-lead {
@@ -582,7 +594,10 @@ body[data-band="SUSPICIOUS_VERIFY"] {
 
 #message-view {
   height: 13rem;
-  overflow-y: auto;
+  /* A mark at the end of a line sticks out a little. Give it room, or a sideways scrollbar appears. */
+  margin-right: -0.5rem;
+  padding-right: 0.5rem;
+  overflow: hidden auto;
   font-size: 1.1875rem;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -654,6 +669,11 @@ mark.weak {
   pointer-events: none;
 }
 
+/* The cards slide past the line, so it goes away until they stop. */
+.swiping #reason-lines {
+  visibility: hidden;
+}
+
 #reason-lines .strong {
   stroke: var(--red);
 }
@@ -668,18 +688,13 @@ mark.weak {
 .reason-track {
   position: relative;
   display: flex;
-  gap: 0.75rem;
+  /* As wide as the space on both sides, so only one card shows at a time. */
+  gap: 3rem;
   padding: 1.5rem 1.5rem 0;
   overflow-x: auto;
   scroll-padding-left: 1.5rem;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-}
-
-/* Lets the last card slide all the way to the left. */
-.reason-track::after {
-  content: "";
-  flex: 0 0 calc(12% - 0.75rem);
 }
 
 .reasons {
@@ -688,9 +703,8 @@ mark.weak {
   list-style: none;
 }
 
-/* The next card peeks in at the edge, to show that there is more. */
 .reason {
-  flex: 0 0 88%;
+  flex: 0 0 100%;
   padding-top: 0.875rem;
   border-top: 5px solid var(--red);
   scroll-snap-align: start;
@@ -782,17 +796,20 @@ mark.weak {
   display: none;
 }
 
-.title-passed .brand-band {
-  display: inline;
-}
+/* On screen only: a saved PDF always shows our name. */
+@media screen {
+  .title-passed .brand-band {
+    display: inline;
+  }
 
-/* Hidden from view only, so screen readers still hear where the link goes. */
-.title-passed .brand-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  /* Hidden from view only, so screen readers still hear where the link goes. */
+  .title-passed .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .title-passed .site-header {
@@ -1181,9 +1198,35 @@ mark.weak {
   html {
     scroll-behavior: smooth;
   }
+
+  .site-header {
+    transition: background-color 0.3s;
+  }
+}
+
+/* Tablets: every title fits on one line. */
+@media (min-width: 40rem) {
+  .band {
+    min-height: calc(6.625rem + 6.4vw);
+  }
 }
 
 @media screen and (max-width: 61.99rem) {
+  /* The page behind an open sheet must not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* A thin line, because the page scrolls under a header of the same color. */
+  .site-header {
+    box-shadow: 0 1px var(--line);
+  }
+
+  body[data-band] .site-header {
+    box-shadow: 0 1px rgb(255 255 255 / 35%);
+  }
+
   .samples h2 {
     color: var(--muted);
   }
@@ -1227,8 +1270,7 @@ mark.weak {
 @media (min-width: 62rem) {
   .help-rows,
   .end-actions,
-  .reason-pager,
-  .reason-track::after {
+  .reason-pager {
     display: none;
   }
 
@@ -1239,6 +1281,7 @@ mark.weak {
   }
 
   .band {
+    min-height: 0;
     padding: 0.5rem 2.5rem 1.25rem;
     background: none;
     color: var(--navy);
@@ -1248,17 +1291,14 @@ mark.weak {
   #band-title {
     margin: 0 auto;
     color: var(--band);
-    font-size: max(5rem, min(calc(136vw / var(--characters)), 50vh - 13rem));
+    /* The longest title just fits on one line. */
+    font-size: max(3.5rem, min(6.3vw, 50vh - 13rem));
     line-height: 1.1;
   }
 
   #band-lead {
+    max-width: none;
     margin: 0.25rem auto 0;
-  }
-
-  /* The next screen opens with this advice in large letters. */
-  [data-band="HIGH_RISK"] #band-lead {
-    display: none;
   }
 
   .result-columns {
@@ -1725,7 +1765,6 @@ mark.weak {
   .help-rows,
   .end-actions,
   #reason-lines,
-  .reason-track::after,
   #paid-section,
   #apply-section,
   #checklist-section,

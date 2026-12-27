@@ -33,6 +33,9 @@ const analyzeButton = document.getElementById("analyze-button");
 const formStatus = document.getElementById("form-status");
 const infoDialog = document.getElementById("info-dialog");
 
+const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const FADE_IN = "#start-view h1, .intro, .samples, .preview, .band, .reason-pager, .jump-links, .after-result";
+
 let checking = false;
 
 function updateCount() {
@@ -46,11 +49,30 @@ function updateCount() {
   messageBox.setAttribute("aria-invalid", String(tooLong));
 }
 
-function setMessage(text) {
+// The cursor stays where it is, so tell screen reader users what happened.
+function setMessage(text, announcement = "") {
   if (checking) return;
   messageBox.value = text;
   updateCount();
-  messageBox.focus();
+  document.getElementById("box-status").textContent = announcement;
+}
+
+// The message card glides from its old place to its new one, and everything around it fades in.
+// Not the browser's view transitions: they crashed WebKit, Safari's engine, at laptop sizes.
+function changeView(update) {
+  const cardTop = () => document.querySelector("main:not([hidden]) :is(.message-box, .result-card)").getBoundingClientRect().top;
+  const before = cardTop();
+  update();
+  if (calmMotion.matches) return;
+
+  const timing = { duration: 300, easing: "ease-out" };
+  // At most 60 pixels, because the old card may be far off screen on a phone.
+  const distance = Math.max(-60, Math.min(60, before - cardTop()));
+  // Moves the reasons with the card, so the lines between them stay joined.
+  for (const group of document.querySelectorAll(".columns, .result-columns")) {
+    group.animate({ transform: [`translateY(${distance}px)`, "none"] }, timing);
+  }
+  for (const part of document.querySelectorAll(FADE_IN)) part.animate({ opacity: [0, 1] }, timing);
 }
 
 for (const sample of SAMPLES) {
@@ -63,7 +85,7 @@ for (const sample of SAMPLES) {
   const button = document.createElement("button");
   button.type = "button";
   button.append(name, start);
-  button.addEventListener("click", () => setMessage(sample.text));
+  button.addEventListener("click", () => setMessage(sample.text, `${sample.name} added to the message box.`));
 
   const item = document.createElement("li");
   item.append(button);
@@ -75,7 +97,7 @@ if (navigator.clipboard?.readText) {
   pasteButton.hidden = false;
   pasteButton.addEventListener("click", async () => {
     try {
-      setMessage(await navigator.clipboard.readText());
+      setMessage(await navigator.clipboard.readText(), "Pasted into the message box.");
     } catch {
       messageBox.focus();
       formStatus.textContent = "Your browser blocked pasting. Paste into the box yourself instead.";
@@ -112,7 +134,7 @@ async function analyze(event) {
     });
     const body = await response.json();
     if (response.ok) {
-      renderResult(message, body);
+      changeView(() => renderResult(message, body));
     } else {
       formStatus.textContent = body.error ?? "Something went wrong. Please try again.";
     }
@@ -126,11 +148,11 @@ async function analyze(event) {
 messageBox.addEventListener("input", updateCount);
 document.getElementById("screener-form").addEventListener("submit", analyze);
 for (const button of document.querySelectorAll("[data-action]")) {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", () => changeView(() => {
     clearResult();
     if (button.dataset.action === "another") setMessage("");
     messageBox.focus();
-  });
+  }));
 }
 document.getElementById("info-button").addEventListener("click", () => infoDialog.showModal());
 

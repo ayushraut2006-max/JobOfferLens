@@ -93,7 +93,15 @@ function scrollMessageTo(flag) {
   }
 }
 
+// The opening animation. Choosing a reason, swiping or printing skips to its end.
+let opening = [];
+function finishOpening() {
+  for (const animation of opening) animation.finish();
+  opening = [];
+}
+
 function select(flag) {
+  finishOpening();
   active = flag;
   columns.classList.toggle("one-at-a-time", oneAtATime());
   for (const mark of messageView.querySelectorAll("mark")) {
@@ -130,7 +138,33 @@ function step(change) {
   if (target) slideTo(target);
 }
 
-// After a swipe, select the card that is closest to its resting place.
+// During a swipe the line is hidden. Once the cards stop, it grows out of the new phrase.
+let swipeEnd = 0;
+function followSwipe() {
+  // Going back to the start for a new result also counts as scrolling, but the first card is already selected.
+  const atStart = track.scrollLeft < 1 && active === Number(allReasons()[0]?.dataset.flag);
+  if (atStart && !columns.classList.contains("swiping")) return;
+  columns.classList.add("swiping");
+  finishOpening();
+  selectVisibleCard();
+  clearTimeout(swipeEnd);
+  swipeEnd = setTimeout(endSwipe, 120);
+}
+
+function endSwipe() {
+  const card = findReason(active);
+  // A finger can hold the cards still halfway, so wait until the card is in place or no longer on the page.
+  if (!wideScreen.matches && card?.offsetWidth > 0 && Math.abs(cardLeft(card)) > 2) {
+    swipeEnd = setTimeout(endSwipe, 120);
+    return;
+  }
+  columns.classList.remove("swiping");
+  if (!calmMotion.matches && lines.children.length > 0) {
+    lines.animate({ clipPath: lineReveal() }, { duration: 250 });
+  }
+}
+
+// Selects the card that is closest to its resting place.
 function selectVisibleCard() {
   const reasons = allReasons();
   if (wideScreen.matches || reasons.length === 0) return;
@@ -143,12 +177,72 @@ function selectVisibleCard() {
   }
 }
 
+// Where the lines start to appear (at the marks) and where they end (at the reasons), as clip shapes.
+function lineReveal() {
+  const boxes = [...lines.children].map((path) => path.getBBox());
+  const { clientWidth: width, clientHeight: height } = columns;
+  if (!wideScreen.matches) {
+    const [box] = boxes;
+    return [`inset(0 0 ${height - box.y - 2}px)`, `inset(0 0 ${height - box.y - box.height - 2}px)`];
+  }
+  const cardLeft = messageView.parentElement.offsetLeft;
+  const left = boxes.filter((box) => box.x < cardLeft);
+  const right = boxes.filter((box) => box.x >= cardLeft);
+  let leftMark = left[0] ? left[0].x + left[0].width : right[0].x;
+  let rightMark = right[0] ? right[0].x : leftMark;
+  // The lines can pass each other. Then both start halfway.
+  if (leftMark > rightMark) leftMark = rightMark = (leftMark + rightMark) / 2;
+  const leftEnd = left[0]?.x ?? leftMark;
+  const rightEnd = right[0] ? right[0].x + right[0].width : rightMark;
+  return [`inset(0 ${width - rightMark}px 0 ${leftMark}px)`, `inset(0 ${width - rightEnd}px 0 ${leftEnd}px)`];
+}
+
+// In reading order, color fills each marked phrase from left to right. Then the lines grow out of the
+// message, and each reason opens the moment its line arrives, so the movement never pauses.
+// Parts are uncovered, not moved, so the lines always end in the right place.
+function playReasons() {
+  const marks = [...messageView.querySelectorAll("mark")];
+  if (calmMotion.matches || marks.length === 0) return;
+  const play = (part, frames, delay, duration, easing) =>
+    opening.push(part.animate(frames, { delay, duration, easing, fill: "backwards" }));
+  // Many marks follow each other faster, so nobody waits long.
+  const gap = Math.min(150, 600 / marks.length);
+  const markStart = (place) => 200 + place * gap;
+
+  marks.forEach((mark, place) => {
+    const color = getComputedStyle(mark).backgroundColor;
+    const fill = {
+      backgroundColor: "transparent",
+      backgroundImage: `linear-gradient(${color}, ${color})`,
+      backgroundRepeat: "no-repeat",
+    };
+    play(mark, [
+      { ...fill, backgroundSize: "0% 100%", borderColor: "transparent" },
+      { ...fill, backgroundSize: "100% 100%" },
+    ], markStart(place), 350, "ease-out");
+  });
+
+  const joined = oneAtATime() ? [active] : allReasons().map((reason) => reason.dataset.flag);
+  const lineStart = 200 + Math.max(...joined.map((flag) => markStart(marks.indexOf(findMarks(flag)[0]))));
+  const lineEnd = lineStart + 250;
+  if (lines.children.length > 0) play(lines, { clipPath: lineReveal() }, lineStart, 250, "linear");
+
+  allReasons().forEach((reason, place) => {
+    const fromRight = wideScreen.matches && reason.parentElement.id === "reasons-left";
+    const clipPath = [fromRight ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", "inset(0)"];
+    play(reason, { clipPath }, lineEnd + (oneAtATime() ? place * gap : 0), 350, "ease-out");
+  });
+}
+
 // Call after the message and the reasons are on the page.
 export function startReasons(count) {
   flagCount = count;
+  clearTimeout(swipeEnd);
+  columns.classList.remove("swiping");
   track.scrollLeft = 0;
   const first = columns.querySelector(".reason");
   select(first ? Number(first.dataset.flag) : null);
+  playReasons();
 }
 
 columns.addEventListener("click", (event) => {
@@ -173,7 +267,11 @@ columns.addEventListener("click", (event) => {
 
 previousButton.addEventListener("click", () => step(-1));
 nextButton.addEventListener("click", () => step(1));
-track.addEventListener("scroll", selectVisibleCard, { passive: true });
+track.addEventListener("scroll", followSwipe, { passive: true });
+// A page printed straight away must not miss anything that is still fading in.
+window.addEventListener("beforeprint", () => {
+  for (const animation of document.getAnimations()) animation.finish();
+});
 wideScreen.addEventListener("change", () => select(active));
 
 // Scroll events do not bubble, so listen while they travel down to the lists.
