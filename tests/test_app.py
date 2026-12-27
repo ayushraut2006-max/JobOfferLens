@@ -67,3 +67,14 @@ def test_api_descriptions_and_project_files_are_not_public(path):
 def test_other_websites_may_not_use_the_api_from_a_browser():
     reply = client.post("/api/analyze", json={"message": "Is this job real?"}, headers={"Origin": "https://other.example"})
     assert "access-control-allow-origin" not in reply.headers
+
+
+@pytest.mark.parametrize("path", ["/", "/practice", "/evidence", "/static/screener.js", "/api/health", "/missing"])
+def test_every_reply_has_the_security_headers(path):
+    headers = client.get(path).headers
+    policy = headers["content-security-policy"].split("; ")
+    assert "default-src 'self'" in policy
+    assert "frame-ancestors 'none'" in policy
+    assert headers["x-frame-options"] == "DENY"
+    assert headers["x-content-type-options"] == "nosniff"
+    assert headers["referrer-policy"] == "no-referrer"
