@@ -1,6 +1,6 @@
 """Build the Evidence page from the project's own records, so that no number on it is typed in.
 
-Run "python -m ml.evidence_page" after changing the data or the template.
+Run "python -m ml.evidence_page" after changing the data, the results or the template.
 """
 
 import json
@@ -9,9 +9,13 @@ from pathlib import Path
 from string import Template
 
 from app.links import NAMES
+from ml import evidence_scores
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "ml" / "data" / "manifest.json"
+# Written by the final evaluation. Until it exists, the page says "Not measured yet".
+RESULTS = ROOT / "ml" / "results.json"
+MISTAKES = ROOT / "ml" / "mistakes.json"
 TEMPLATE = ROOT / "ml" / "evidence_template.html"
 PAGE = ROOT / "app" / "static" / "evidence.html"
 
@@ -21,6 +25,10 @@ SPLIT_NAMES = {
     "eval_real": "Final test",
     "eval_naukrishield": "Second final test",
 }
+
+
+def read_if_there(path: Path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def count_by_origin(split: dict) -> dict[str, int]:
@@ -50,6 +58,9 @@ def build() -> str:
     origins = count_by_origin(splits["train"])
     removed = {reason: sum(counts.values()) for reason, counts in manifest["removed"].items()}
 
+    results = read_if_there(RESULTS)
+    mistakes = read_if_there(MISTAKES) or {}
+
     def lines(items):
         return "\n".join(" " * 12 + item for item in items)
 
@@ -73,6 +84,7 @@ def build() -> str:
         exact_copies=removed["exact copy of an earlier row"],
         eval_genuine=splits["eval_real"]["genuine"] + splits["eval_naukrishield"]["genuine"],
         names=len(NAMES),
+        scores=evidence_scores.build(results, mistakes, splits),
     )
 
 

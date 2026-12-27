@@ -101,11 +101,111 @@
       </div>
     </section>
 
-    <!-- The final evaluation fills this in from its results file. -->
+    <!-- ml/evidence_scores.py fills this in from ml/results.json. -->
     <section class="scores">
       <div class="panel">
         <h2>Scores on real messages</h2>
-        <p><strong>Not measured yet.</strong> We will run the final test once the rules stop changing, and publish the result here even if it is low.</p>
+        <p>The datasets mark these messages as real. We never used them to write the rules or train the model, and we removed training messages that closely resemble them. Only 31 are genuine. That is a small number, so the false warnings are a rough guide.</p>
+        <div class="headline">
+          <p><strong>54 of 120</strong> scams got a warning (45%, likely range 36% to 54%). 18 of them got High risk.</p>
+          <p><strong>0 of 31</strong> genuine messages got a warning they should not have (likely range 0% to 11%).</p>
+        </div>
+        <p><strong>What it misses:</strong> many missed scams were fake interview invitations that read like real ones.</p>
+        <div class="data-columns">
+          <div>
+            <h3>What each part adds</h3>
+            <div class="table-box"><table>
+<thead><tr><th scope="col"></th><th scope="col">Scams it warned about</th><th scope="col">False warnings</th></tr></thead>
+<tbody>
+<tr><th scope="row">The tool: rules and text model</th><td>54 of 120</td><td>0 of 31</td></tr>
+<tr><th scope="row">Rules only</th><td>41 of 120</td><td>0 of 31</td></tr>
+<tr><th scope="row">Text model only</th><td>36 of 120</td><td>0 of 31</td></tr>
+</tbody>
+</table></div>
+            <h3>Every result the tool gave</h3>
+            <div class="table-box"><table>
+<thead><tr><th scope="col">Result</th><th scope="col">Scam</th><th scope="col">Genuine</th></tr></thead>
+<tbody>
+<tr><th scope="row">High risk</th><td>18</td><td>0</td></tr>
+<tr><th scope="row">Verify first</th><td>36</td><td>0</td></tr>
+<tr><th scope="row">No clear scam signals</th><td>56</td><td>25</td></tr>
+<tr><th scope="row">Not a job message</th><td>10</td><td>6</td></tr>
+</tbody>
+</table></div>
+          </div>
+          <div>
+            <h3>Rates</h3>
+            <p>Recall is the share of scams that got a warning. Precision is the share of warnings that were about scams.</p>
+            <div class="table-box"><table>
+<thead><tr><th scope="col"></th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">F1</th><th scope="col">False warnings</th></tr></thead>
+<tbody>
+<tr><th scope="row">Any warning<small>The tool: rules and text model</small></th><td>45%</td><td>100%</td><td>62%</td><td>0%</td></tr>
+<tr><th scope="row">Any warning<small>Rules only</small></th><td>34%</td><td>100%</td><td>51%</td><td>0%</td></tr>
+<tr><th scope="row">Any warning<small>Text model only</small></th><td>30%</td><td>100%</td><td>46%</td><td>0%</td></tr>
+<tr><th scope="row">High risk only<small>The tool: rules and text model</small></th><td>15%</td><td>100%</td><td>26%</td><td>0%</td></tr>
+<tr><th scope="row">High risk only<small>Rules only</small></th><td>15%</td><td>100%</td><td>26%</td><td>0%</td></tr>
+</tbody>
+</table></div>
+          </div>
+        </div>
+        <h3>Some messages it got wrong</h3>
+<p>Personal details are removed.</p>
+<ul class="mistakes">
+<li><strong>Scam, result: No clear scam signals</strong><q>You are invited for a job interview/assessment on Sat 20/09/14,10am at [ADDRESS].</q> A real interview invitation looks the same. The text alone cannot show that it is fake, so the company has to be checked.</li>
+<li><strong>Scam, result: No clear scam signals</strong><q>Get paid for your time! Earn money just by liking and sharing [app] videos. Start today.</q> We have a rule for paid likes, but it does not know this wording.</li>
+<li><strong>Scam, result: No clear scam signals</strong><q>Hi, I&#x27;m from. We are hiring social media boosters. Salary paid in USDT/Crypto.</q> We have no rule for a salary paid in cryptocurrency.</li>
+<li><strong>Scam, result: No clear scam signals</strong><q>Put A decal of [company] on your Vehicle and Receive 500USD Weekly</q> We have no rule for being paid to put adverts on a car. The text model was suspicious, but not enough to warn.</li>
+<li><strong>Scam, result: Not a job message</strong><q>Only 200rs to activate your account. We guarantee you will earn 300rs-8000rs every day.Whats- App: [link]</q> It does not say that it is about a job, so we did not check it as a job message.</li>
+</ul>
+      </div>
+    </section>
+
+    <section class="scores">
+      <div class="panel">
+        <h2>A second, separate test</h2>
+        <p>These 25 messages come from a dataset that does not say if they are real, so we do not mix them with the scores above. Some training messages came from the same dataset, so this test is easier.</p>
+        <div class="headline">
+          <p><strong>17 of 17</strong> scams got a warning (100%, likely range 82% to 100%). 13 of them got High risk.</p>
+          <p><strong>0 of 8</strong> genuine messages got a warning they should not have (likely range 0% to 32%).</p>
+        </div>
+        
+        <div class="data-columns">
+          <div>
+            <h3>What each part adds</h3>
+            <div class="table-box"><table>
+<thead><tr><th scope="col"></th><th scope="col">Scams it warned about</th><th scope="col">False warnings</th></tr></thead>
+<tbody>
+<tr><th scope="row">The tool: rules and text model</th><td>17 of 17</td><td>0 of 8</td></tr>
+<tr><th scope="row">Rules only</th><td>17 of 17</td><td>0 of 8</td></tr>
+<tr><th scope="row">Text model only</th><td>5 of 17</td><td>0 of 8</td></tr>
+</tbody>
+</table></div>
+            <h3>Every result the tool gave</h3>
+            <div class="table-box"><table>
+<thead><tr><th scope="col">Result</th><th scope="col">Scam</th><th scope="col">Genuine</th></tr></thead>
+<tbody>
+<tr><th scope="row">High risk</th><td>13</td><td>0</td></tr>
+<tr><th scope="row">Verify first</th><td>4</td><td>0</td></tr>
+<tr><th scope="row">No clear scam signals</th><td>0</td><td>8</td></tr>
+</tbody>
+</table></div>
+          </div>
+          <div>
+            <h3>Rates</h3>
+            <p>Recall is the share of scams that got a warning. Precision is the share of warnings that were about scams.</p>
+            <div class="table-box"><table>
+<thead><tr><th scope="col"></th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">F1</th><th scope="col">False warnings</th></tr></thead>
+<tbody>
+<tr><th scope="row">Any warning<small>The tool: rules and text model</small></th><td>100%</td><td>100%</td><td>100%</td><td>0%</td></tr>
+<tr><th scope="row">Any warning<small>Rules only</small></th><td>100%</td><td>100%</td><td>100%</td><td>0%</td></tr>
+<tr><th scope="row">Any warning<small>Text model only</small></th><td>29%</td><td>100%</td><td>46%</td><td>0%</td></tr>
+<tr><th scope="row">High risk only<small>The tool: rules and text model</small></th><td>76%</td><td>100%</td><td>87%</td><td>0%</td></tr>
+<tr><th scope="row">High risk only<small>Rules only</small></th><td>76%</td><td>100%</td><td>87%</td><td>0%</td></tr>
+</tbody>
+</table></div>
+          </div>
+        </div>
+        
       </div>
     </section>
 

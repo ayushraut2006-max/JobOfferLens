@@ -73,34 +73,43 @@
   content: counter(step) ". ";
 }
 
-.data table {
+.evidence table {
   width: 100%;
   margin-top: 0.5rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.data th,
-.data td {
+.evidence th,
+.evidence td {
   padding: 0.625rem 0;
   border-bottom: 1px solid var(--line);
   text-align: right;
   vertical-align: bottom;
 }
 
-.data th:first-child {
+.evidence th:first-child {
   padding-right: 0.5rem;
   text-align: left;
 }
 
-.data thead th {
+.evidence thead th {
   color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 600;
 }
 
-.data td {
+.evidence td,
+.evidence th + th {
   padding-left: 0.625rem;
+}
+
+@media (max-width: 22rem) {
+  .scores td,
+  .scores th + th {
+    padding-left: 0.25rem;
+    font-size: 0.875rem;
+  }
 }
 
 .counts li {
@@ -110,6 +119,46 @@
 .evidence a:not(.brand, .main-nav a) {
   color: var(--blue);
   font-weight: 700;
+}
+
+.headline {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.headline p {
+  padding-top: 0.875rem;
+  border-top: 5px solid var(--blue);
+}
+
+.headline strong {
+  display: block;
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+/* Only the table scrolls on a very narrow phone, never the page. */
+.table-box {
+  overflow-x: auto;
+}
+
+.scores th small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.mistakes li {
+  max-width: 42rem;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.mistakes strong,
+.mistakes q {
+  display: block;
 }
 
 .limits {
@@ -153,6 +202,12 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5rem;
+  }
+
+  .headline {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    max-width: 52rem;
   }
 
   .method ol {
