@@ -43,7 +43,7 @@ const RAISED_LEAD =
 
 // The start of each next step that stands out. Advice that does not match is shown plain.
 const KEY_WORDS =
-  /^(?:Do not \w+|Never \w+|Keep a screenshot|Find the company's phone number|Look for this (?:job|vacancy)|Check again|Ask (?:the embassy|someone you trust)|Stop|Paste the whole message)\b/;
+  /^(?:Do not \w+|Never \w+|Keep a screenshot|Find the company's phone number|Look for this (?:job|vacancy)|Check again|Treat this as high risk|Ask (?:the embassy|someone you trust)|Stop|Paste the whole message)\b/;
 
 function listItem(line) {
   const item = element("li");

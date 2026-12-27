@@ -29,6 +29,8 @@ against it.
 - One strong signal gives HIGH_RISK. Two different weak signals also do, if one is a sudden selection,
   paid clicks, an odd link or a letter link, or if easy pay comes with a vague job. Other weak signals
   give SUSPICIOUS_VERIFY.
+- A strong signal in a message with no job word gives SUSPICIOUS_VERIFY, because the job offer may have come in
+  an earlier message. Messages about bills, parcels and other everyday payments stay NOT_JOB_RELATED.
 
 The site has three pages: Screener (check a message), Practice (tap the risky words in sample messages
 and learn why they matter) and Evidence & limitations (data, results and mistakes).
