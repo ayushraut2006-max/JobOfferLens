@@ -1,1 +1,2 @@
 lingua-language-detector==2.1.1
+scikit-learn==1.10.0

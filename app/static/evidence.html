@@ -48,7 +48,7 @@
           <li><strong>Which words raise concern?</strong> Written rules look for warning signs, such as a fee or a request for an OTP, and skip phrases like "no registration fee".</li>
           <li><strong>How serious is it?</strong> One strong sign gives High risk. So do some pairs of weaker signs. Other weaker signs give Verify first.</li>
         </ol>
-        <p>The tool uses rules only. It has no trained model, never opens a link and does not store messages.</p>
+        <p>The rules decide first. If they find nothing, a small text model that we trained can add a “Verify first” warning. It can never lower a warning. It learned from the training messages below and ordinary messages that we wrote ourselves. The tool never opens a link and does not store messages.</p>
       </div>
     </section>
 

@@ -2,10 +2,11 @@
 
 import re
 
+from app import model
 from app.input_checks import check_input
 from app.links import LINK_CODES, add_link_flags, find_links, link_list
 from app.rules import RULES, find_flags
-from app.schemas import AnalysisResult, RedFlag, RiskBand
+from app.schemas import AnalysisResult, MlResult, RedFlag, RiskBand
 from app.text import plain
 
 SCAM_TYPE_OF_RULE = {rule.code: rule.scam_type for rule in RULES}
@@ -22,6 +23,7 @@ UNUSUAL_CONTACT = {"FREE_EMAIL", "CHAT_ONLY", "ODD_LINK"}
 
 NOT_CHECKED = "We only read the text. We did not check the sender, the company or whether the job exists."
 LINKS_NOT_OPENED = "We did not open any link."
+RAISED_BY_MODEL = "No single phrase is a clear warning sign. Only our text model gave this warning, and it can be wrong."
 # What we say when the message could not be checked.
 OUT_OF_SCOPE: dict[RiskBand, tuple[str, str]] = {
     "UNSUPPORTED_LANGUAGE": (
@@ -56,6 +58,11 @@ KEEP_THE_MESSAGE = "Keep a screenshot of the message in case you need to report 
 IF_THINGS_CHANGE = "Check again if they later ask for money, codes, ID or a quick decision."
 
 
+# The model only adds a warning when the rules find nothing. The limit sits just above the highest score of the
+# ordinary messages in tests/ that the rules leave alone, because a false alarm about a real job also does harm.
+MODEL_LIMIT = 0.95
+
+
 def several_weak_signs_add_up(codes: set[str]) -> bool:
     return len(codes) >= 2 and bool(codes & SCAM_SIGNS or EASY_PAY_FOR_A_VAGUE_JOB <= codes)
 
@@ -83,7 +90,14 @@ def analyze(message: str) -> AnalysisResult:
     else:
         band = "SUSPICIOUS_VERIFY" if flags else "NO_CLEAR_SCAM_SIGNALS"
 
+    score = model.score(message)
+    raised = band == "NO_CLEAR_SCAM_SIGNALS" and score is not None and score >= MODEL_LIMIT
+    if raised:
+        band = "SUSPICIOUS_VERIFY"
+
     uncertainty = [NOT_CHECKED]
+    if raised:
+        uncertainty.append(RAISED_BY_MODEL)
     if links or codes & {"ODD_LINK", "LETTER_LINK"}:
         uncertainty.append(LINKS_NOT_OPENED)
     if band == "HIGH_RISK" and not has_strong_sign:
@@ -100,4 +114,5 @@ def analyze(message: str) -> AnalysisResult:
         links=link_list(links),
         uncertainty=uncertainty,
         next_steps=next_steps,
+        ml=MlResult(used=score is not None, score=None if score is None else round(score, 2), raised_band=raised),
     )

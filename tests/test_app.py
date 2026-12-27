@@ -57,3 +57,13 @@ def test_help_gives_the_official_ways_to_report_fraud():
     page = client.get("/").text
     assert 'href="tel:1930"' in page
     assert 'href="https://cybercrime.gov.in"' in page
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json", "/app/model.json", "/.env", "/static/../main.py"])
+def test_api_descriptions_and_project_files_are_not_public(path):
+    assert client.get(path).status_code == 404
+
+
+def test_other_websites_may_not_use_the_api_from_a_browser():
+    reply = client.post("/api/analyze", json={"message": "Is this job real?"}, headers={"Origin": "https://other.example"})
+    assert "access-control-allow-origin" not in reply.headers

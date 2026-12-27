@@ -33,6 +33,15 @@ Changes we made: selected the job messages, removed some rows as described below
 
 Evaluation rows are never used to write rules, train the model or choose a threshold.
 
+## Messages we wrote
+
+- [`ordinary_messages.txt`](ordinary_messages.txt): 159 ordinary hiring messages, written with AI help and used only to train the model. Nearly
+  all genuine rows above are adverts or templates from one dataset, so without these the model warned about normal HR messages.
+- [`tests/unseen_ordinary_messages.txt`](../../tests/unseen_ordinary_messages.txt): 120 more, written by an AI helper that had not seen our
+  rules, tests or model. They check for false alarms and are never used for training.
+
+None of them is a real message, and they are not part of the final scores.
+
 ## What we removed
 
 - Rows without a clear scam or genuine label, and messages that are not about jobs.
