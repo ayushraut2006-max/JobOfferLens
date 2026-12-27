@@ -40,24 +40,15 @@
   list-style: none;
 }
 
-.tests {
-  background: var(--surface);
-}
-
-.evidence .big-number {
-  margin-top: 0.75rem;
-  font-size: clamp(3.75rem, 19vw, 7rem);
-  font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.mistakes li,
 .sources li {
   margin-top: 0.875rem;
   padding-top: 0.875rem;
   border-top: 3px solid var(--blue);
+}
+
+.method,
+.scores {
+  background: var(--surface);
 }
 
 .method ol {
@@ -80,10 +71,6 @@
 
 .method strong::before {
   content: counter(step) ". ";
-}
-
-.data {
-  background: var(--surface);
 }
 
 .data table {
@@ -162,15 +149,10 @@
     font-size: 1.25rem;
   }
 
-  .tests .panel,
   .data-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5rem;
-  }
-
-  .evidence .mistakes-title {
-    margin-top: 0.75rem;
   }
 
   .method ol {

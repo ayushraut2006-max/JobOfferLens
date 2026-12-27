@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evidence and limitations: JobOfferLens</title>
-  <meta name="description" content="What JobOfferLens is based on, how we tested it and what it gets wrong.">
+  <meta name="description" content="How JobOfferLens works, which data we used and what it can get wrong.">
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/styles.css">
@@ -41,30 +41,8 @@
   <main>
     <div class="evidence-top">
       <h1>How far can you trust a result?</h1>
-      <p class="intro">What we tested, what the tool gets wrong and which data we used.</p>
+      <p class="intro">How the tool works, which data we used and what it can get wrong.</p>
     </div>
-
-    <section class="tests">
-      <div class="panel">
-        <div>
-          <h2>Our own test messages</h2>
-          <p class="big-number">25 of 30</p>
-          <p>gave the result we expected. We wrote these messages with AI help and fixed the expected results before the first run. They are not real messages, so this is not an accuracy score.</p>
-          <h3>Scores on real messages</h3>
-          <p><strong>Not measured yet.</strong> We will run the final test once, after the rules stop changing, and publish the result here even if it is low.</p>
-        </div>
-        <div>
-          <h3 class="mistakes-title">The 5 it got wrong</h3>
-          <ul class="mistakes">
-            <li><p>Thanks for your interest in the warehouse job. Send clear photos of both sides of your Aadhaar and PAN card on this number before we tell you the company name.</p><p><strong>We expected High risk. The tool said Verify first.</strong></p></li>
-            <li><p>Hello Rohan, your travel cost of Rs 1,840 for the interview has been approved. We will pay it into your account within seven working days.</p><p><strong>We expected No clear scam signals. The tool said High risk.</strong></p></li>
-            <li><p>Hello, your number was picked by our HR team and your job is confirmed. Please reply yes to accept.</p><p><strong>We expected Verify first. The tool said No clear scam signals.</strong></p></li>
-            <li><p>You have been chosen for a job with us. Open this link to get your appointment letter: http://offer-letter-desk.example/get</p><p><strong>High risk was right, but some risky words were not marked.</strong></p></li>
-            <li><p>Make 4,000 rupees a day from your phone in your free time. It is a simple online job and anyone can do it.</p><p><strong>We expected High risk. The tool said Verify first.</strong></p></li>
-          </ul>
-        </div>
-      </div>
-    </section>
 
     <section class="method">
       <div class="panel">
@@ -115,6 +93,14 @@
             <p>We picked the job messages, removed the rows listed here and relabelled the rest as scam or genuine.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- The final evaluation fills this in from its results file. -->
+    <section class="scores">
+      <div class="panel">
+        <h2>Scores on real messages</h2>
+        <p><strong>Not measured yet.</strong> We will run the final test once the rules stop changing, and publish the result here even if it is low.</p>
       </div>
     </section>
 

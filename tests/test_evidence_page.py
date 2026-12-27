@@ -1,4 +1,5 @@
 import json
+import re
 
 from fastapi.testclient import TestClient
 
@@ -11,6 +12,12 @@ client = TestClient(app)
 def test_page_matches_the_records():
     # If this fails, run "python -m ml.evidence_page" and check what changed.
     assert evidence_page.PAGE.read_text(encoding="utf-8") == evidence_page.build()
+
+
+def test_no_number_is_typed_into_the_template():
+    text = re.sub(r"<[^>]*>", " ", evidence_page.TEMPLATE.read_text(encoding="utf-8"))
+    # Only the years of the papers we credit.
+    assert set(re.findall(r"\d+", text)) == {"2022", "2024", "2025"}
 
 
 def test_every_message_is_counted_once_and_credited():

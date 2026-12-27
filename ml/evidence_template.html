@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evidence and limitations: JobOfferLens</title>
-  <meta name="description" content="What JobOfferLens is based on, how we tested it and what it gets wrong.">
+  <meta name="description" content="How JobOfferLens works, which data we used and what it can get wrong.">
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/styles.css">
@@ -41,26 +41,8 @@
   <main>
     <div class="evidence-top">
       <h1>How far can you trust a result?</h1>
-      <p class="intro">What we tested, what the tool gets wrong and which data we used.</p>
+      <p class="intro">How the tool works, which data we used and what it can get wrong.</p>
     </div>
-
-    <section class="tests">
-      <div class="panel">
-        <div>
-          <h2>Our own test messages</h2>
-          <p class="big-number">$passed of $total</p>
-          <p>gave the result we expected. We wrote these messages with AI help and fixed the expected results before the first run. They are not real messages, so this is not an accuracy score.</p>
-          <h3>Scores on real messages</h3>
-          <p><strong>Not measured yet.</strong> We will run the final test once, after the rules stop changing, and publish the result here even if it is low.</p>
-        </div>
-        <div>
-          <h3 class="mistakes-title">The $failed it got wrong</h3>
-          <ul class="mistakes">
-$mistakes
-          </ul>
-        </div>
-      </div>
-    </section>
 
     <section class="method">
       <div class="panel">
@@ -104,6 +86,14 @@ $sources
             <p>We picked the job messages, removed the rows listed here and relabelled the rest as scam or genuine.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- The final evaluation fills this in from its results file. -->
+    <section class="scores">
+      <div class="panel">
+        <h2>Scores on real messages</h2>
+        <p><strong>Not measured yet.</strong> We will run the final test once the rules stop changing, and publish the result here even if it is low.</p>
       </div>
     </section>
 
