@@ -48,7 +48,17 @@
           <li><strong>Which words raise concern?</strong> Written rules look for warning signs, such as a fee or a request for an OTP, and skip phrases like "no registration fee".</li>
           <li><strong>How serious is it?</strong> One strong sign gives High risk. So do some pairs of weaker signs. Other weaker signs give Verify first.</li>
         </ol>
-        <p>The rules decide first. If they find nothing, a small text model that we trained can add a “Verify first” warning. It can never lower a warning. It learned from the training messages below and ordinary messages that we wrote ourselves. The tool never opens a link and does not store messages.</p>
+        <p>The rules decide first. If they find nothing, a small text model that we trained can add a “Verify first” warning. It can never lower a warning. It learned from the training messages below and ordinary messages that we wrote ourselves. The tool does not store messages.</p>
+        <div class="reasons-why">
+          <div>
+            <h3>Why only English?</h3>
+            <p>English is the most widely spoken language in the world, so we started there. We tried other languages, but the results were not good enough, and we did not find a dataset for them that we could trust. We can add more languages later.</p>
+          </div>
+          <div>
+            <h3>Why does it never open a link?</h3>
+            <p>An unknown link can lead to a harmful file or a fake page. Opening it could put our website at risk, and it could show the scammer that someone is reading their message. So we only read the address and show which website it really leads to.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -56,6 +66,7 @@
       <div class="panel">
         <h2>The data</h2>
         <p>We used 6,586 English job messages from 5 public datasets.</p>
+        <p>We also looked at others, such as EMSCAD, but many repeated the same messages. JobKavach already includes adverts from EMSCAD. Messages in other languages were too messy to train on, so for now we kept only the English ones.</p>
         <div class="data-columns">
           <div>
             <h3>How we split them</h3>
@@ -79,7 +90,7 @@
             </ul>
             <h3>What we removed</h3>
             <ul class="counts">
-              <li><strong>614</strong> in Hinglish, another language or another script</li>
+              <li><strong>614</strong> not clearly in English</li>
               <li><strong>378</strong> close copies of a message kept for testing</li>
               <li><strong>161</strong> instructions to an AI, not messages</li>
               <li><strong>53</strong> exact copies</li>
@@ -114,6 +125,7 @@
         <div class="data-columns">
           <div>
             <h3>What each part adds</h3>
+            <p>We ran the same messages three times: with the whole tool, with only the rules, and with only the text model.</p>
             <div class="table-box"><table>
 <thead><tr><th scope="col"></th><th scope="col">Scams it warned about</th><th scope="col">False warnings</th></tr></thead>
 <tbody>
@@ -122,7 +134,10 @@
 <tr><th scope="row">Text model only</th><td>36 of 120</td><td>0 of 31</td></tr>
 </tbody>
 </table></div>
+          </div>
+          <div>
             <h3>Every result the tool gave</h3>
+            <p>High risk and Verify first are warnings. A scam in any other row was missed.</p>
             <div class="table-box"><table>
 <thead><tr><th scope="col">Result</th><th scope="col">Scam</th><th scope="col">Genuine</th></tr></thead>
 <tbody>
@@ -133,10 +148,17 @@
 </tbody>
 </table></div>
           </div>
-          <div>
-            <h3>Rates</h3>
-            <p>Recall is the share of scams that got a warning. Precision is the share of warnings that were about scams.</p>
-            <div class="table-box"><table>
+        </div>
+        <details>
+          <summary>Detailed rates: recall, precision and F1</summary>
+          <ul class="terms">
+            <li><strong>Recall:</strong> of all the scams, how many got a warning. Higher is better.</li>
+            <li><strong>Precision:</strong> of all the warnings, how many were about real scams. Higher is better.</li>
+            <li><strong>F1:</strong> one score that combines recall and precision. It is high only when both are high.</li>
+            <li><strong>False warnings:</strong> of all the genuine messages, how many got a warning. Lower is better.</li>
+            <li><strong>Likely range:</strong> a small test can be lucky or unlucky, so the true share is probably somewhere in this range.</li>
+          </ul>
+          <div class="table-box"><table>
 <thead><tr><th scope="col"></th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">F1</th><th scope="col">False warnings</th></tr></thead>
 <tbody>
 <tr><th scope="row">Any warning<small>The tool: rules and text model</small></th><td>45%</td><td>100%</td><td>62%</td><td>0%</td></tr>
@@ -146,16 +168,15 @@
 <tr><th scope="row">High risk only<small>Rules only</small></th><td>15%</td><td>100%</td><td>26%</td><td>0%</td></tr>
 </tbody>
 </table></div>
-          </div>
-        </div>
+        </details>
         <h3>Some messages it got wrong</h3>
-<p>Personal details are removed.</p>
+<p><strong>How we found them:</strong> once the rules and the model were final, we ran every test message through the tool one time. We compared each result with the answer in the dataset, then read the ones that did not match. These are 5 of the 66. Personal details are removed.</p>
 <ul class="mistakes">
-<li><strong>Scam, result: No clear scam signals</strong><q>You are invited for a job interview/assessment on Sat 20/09/14,10am at [ADDRESS].</q> A real interview invitation looks the same. The text alone cannot show that it is fake, so the company has to be checked.</li>
-<li><strong>Scam, result: No clear scam signals</strong><q>Get paid for your time! Earn money just by liking and sharing [app] videos. Start today.</q> We have a rule for paid likes, but it does not know this wording.</li>
-<li><strong>Scam, result: No clear scam signals</strong><q>Hi, I&#x27;m from. We are hiring social media boosters. Salary paid in USDT/Crypto.</q> We have no rule for a salary paid in cryptocurrency.</li>
-<li><strong>Scam, result: No clear scam signals</strong><q>Put A decal of [company] on your Vehicle and Receive 500USD Weekly</q> We have a rule for paid adverts on cars, but it looks for words like &quot;earn&quot;, not &quot;receive&quot;. The text model was suspicious, but not enough to warn.</li>
-<li><strong>Scam, result: Not a job message</strong><q>Only 200rs to activate your account. We guarantee you will earn 300rs-8000rs every day.Whats- App: [link]</q> It does not say that it is about a job, so we did not check it as a job message.</li>
+<li><q>You are invited for a job interview/assessment on Sat 20/09/14,10am at [ADDRESS].</q><span><b>Dataset says:</b> scam. <b>Our tool said:</b> No clear scam signals.</span><span><b>Why:</b> A real interview invitation looks the same. The text alone cannot show that it is fake, so the company has to be checked.</span></li>
+<li><q>Get paid for your time! Earn money just by liking and sharing [app] videos. Start today.</q><span><b>Dataset says:</b> scam. <b>Our tool said:</b> No clear scam signals.</span><span><b>Why:</b> We have a rule for paid likes, but it does not know this wording.</span></li>
+<li><q>Hi, I&#x27;m from. We are hiring social media boosters. Salary paid in USDT/Crypto.</q><span><b>Dataset says:</b> scam. <b>Our tool said:</b> No clear scam signals.</span><span><b>Why:</b> We have no rule for a salary paid in cryptocurrency.</span></li>
+<li><q>Put A decal of [company] on your Vehicle and Receive 500USD Weekly</q><span><b>Dataset says:</b> scam. <b>Our tool said:</b> No clear scam signals.</span><span><b>Why:</b> We have a rule for paid adverts on cars, but it looks for words like &quot;earn&quot;, not &quot;receive&quot;. The text model was suspicious, but not enough to warn.</span></li>
+<li><q>Only 200rs to activate your account. We guarantee you will earn 300rs-8000rs every day.Whats- App: [link]</q><span><b>Dataset says:</b> scam. <b>Our tool said:</b> Not a job message.</span><span><b>Why:</b> It does not say that it is about a job, so we did not check it as a job message.</span></li>
 </ul>
       </div>
     </section>
@@ -163,7 +184,7 @@
     <section class="scores">
       <div class="panel">
         <h2>A second, separate test</h2>
-        <p>These 25 messages come from a dataset that does not say if they are real, so we do not mix them with the scores above. Some training messages came from the same dataset, so this test is easier.</p>
+        <p>These 25 messages come from a dataset that does not say if they are real, so we keep them apart from the scores above. The result looks better because the test is small and easier: some training messages came from the same dataset. The first test is the one to trust.</p>
         <div class="headline">
           <p><strong>17 of 17</strong> scams got a warning (100%, likely range 82% to 100%). 13 of them got High risk.</p>
           <p><strong>0 of 8</strong> genuine messages got a warning they should not have (likely range 0% to 32%).</p>
@@ -172,6 +193,7 @@
         <div class="data-columns">
           <div>
             <h3>What each part adds</h3>
+            <p>We ran the same messages three times: with the whole tool, with only the rules, and with only the text model.</p>
             <div class="table-box"><table>
 <thead><tr><th scope="col"></th><th scope="col">Scams it warned about</th><th scope="col">False warnings</th></tr></thead>
 <tbody>
@@ -180,7 +202,10 @@
 <tr><th scope="row">Text model only</th><td>5 of 17</td><td>0 of 8</td></tr>
 </tbody>
 </table></div>
+          </div>
+          <div>
             <h3>Every result the tool gave</h3>
+            <p>High risk and Verify first are warnings. A scam in any other row was missed.</p>
             <div class="table-box"><table>
 <thead><tr><th scope="col">Result</th><th scope="col">Scam</th><th scope="col">Genuine</th></tr></thead>
 <tbody>
@@ -190,10 +215,17 @@
 </tbody>
 </table></div>
           </div>
-          <div>
-            <h3>Rates</h3>
-            <p>Recall is the share of scams that got a warning. Precision is the share of warnings that were about scams.</p>
-            <div class="table-box"><table>
+        </div>
+        <details>
+          <summary>Detailed rates: recall, precision and F1</summary>
+          <ul class="terms">
+            <li><strong>Recall:</strong> of all the scams, how many got a warning. Higher is better.</li>
+            <li><strong>Precision:</strong> of all the warnings, how many were about real scams. Higher is better.</li>
+            <li><strong>F1:</strong> one score that combines recall and precision. It is high only when both are high.</li>
+            <li><strong>False warnings:</strong> of all the genuine messages, how many got a warning. Lower is better.</li>
+            <li><strong>Likely range:</strong> a small test can be lucky or unlucky, so the true share is probably somewhere in this range.</li>
+          </ul>
+          <div class="table-box"><table>
 <thead><tr><th scope="col"></th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">F1</th><th scope="col">False warnings</th></tr></thead>
 <tbody>
 <tr><th scope="row">Any warning<small>The tool: rules and text model</small></th><td>100%</td><td>100%</td><td>100%</td><td>0%</td></tr>
@@ -203,8 +235,7 @@
 <tr><th scope="row">High risk only<small>Rules only</small></th><td>76%</td><td>100%</td><td>87%</td><td>0%</td></tr>
 </tbody>
 </table></div>
-          </div>
-        </div>
+        </details>
         
       </div>
     </section>
@@ -219,7 +250,7 @@
           <li><strong>We had seen some test messages before.</strong> We built a practice version before the event, and it used some of the same rows.</li>
           <li><strong>It reads only text.</strong> It does not check the sender, the company, pictures or what is behind a link.</li>
           <li><strong>It knows only 27 well-known names.</strong> A fake address that copies another company can go unnoticed.</li>
-          <li><strong>English only.</strong> Hindi, Hinglish and other languages are not checked.</li>
+          <li><strong>English only.</strong> Messages in other languages are not checked.</li>
         </ul>
       </div>
     </section>

@@ -48,7 +48,17 @@
           <li><strong>Which words raise concern?</strong> Written rules look for warning signs, such as a fee or a request for an OTP, and skip phrases like "no registration fee".</li>
           <li><strong>How serious is it?</strong> One strong sign gives High risk. So do some pairs of weaker signs. Other weaker signs give Verify first.</li>
         </ol>
-        <p>The rules decide first. If they find nothing, a small text model that we trained can add a “Verify first” warning. It can never lower a warning. It learned from the training messages below and ordinary messages that we wrote ourselves. The tool never opens a link and does not store messages.</p>
+        <p>The rules decide first. If they find nothing, a small text model that we trained can add a “Verify first” warning. It can never lower a warning. It learned from the training messages below and ordinary messages that we wrote ourselves. The tool does not store messages.</p>
+        <div class="reasons-why">
+          <div>
+            <h3>Why only English?</h3>
+            <p>English is the most widely spoken language in the world, so we started there. We tried other languages, but the results were not good enough, and we did not find a dataset for them that we could trust. We can add more languages later.</p>
+          </div>
+          <div>
+            <h3>Why does it never open a link?</h3>
+            <p>An unknown link can lead to a harmful file or a fake page. Opening it could put our website at risk, and it could show the scammer that someone is reading their message. So we only read the address and show which website it really leads to.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -56,6 +66,7 @@
       <div class="panel">
         <h2>The data</h2>
         <p>We used $used English job messages from $source_count public datasets.</p>
+        <p>We also looked at others, such as EMSCAD, but many repeated the same messages. JobKavach already includes adverts from EMSCAD. Messages in other languages were too messy to train on, so for now we kept only the English ones.</p>
         <div class="data-columns">
           <div>
             <h3>How we split them</h3>
@@ -76,7 +87,7 @@ $splits
             </ul>
             <h3>What we removed</h3>
             <ul class="counts">
-              <li><strong>$not_english</strong> in Hinglish, another language or another script</li>
+              <li><strong>$not_english</strong> not clearly in English</li>
               <li><strong>$near_copies</strong> close copies of a message kept for testing</li>
               <li><strong>$ai_prompts</strong> instructions to an AI, not messages</li>
               <li><strong>$exact_copies</strong> exact copies</li>
@@ -107,7 +118,7 @@ $scores
           <li><strong>We had seen some test messages before.</strong> We built a practice version before the event, and it used some of the same rows.</li>
           <li><strong>It reads only text.</strong> It does not check the sender, the company, pictures or what is behind a link.</li>
           <li><strong>It knows only $names well-known names.</strong> A fake address that copies another company can go unnoticed.</li>
-          <li><strong>English only.</strong> Hindi, Hinglish and other languages are not checked.</li>
+          <li><strong>English only.</strong> Messages in other languages are not checked.</li>
         </ul>
       </div>
     </section>
