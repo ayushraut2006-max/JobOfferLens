@@ -29,6 +29,16 @@ def test_every_message_is_counted_once_and_credited():
         assert source["url"] in page and source["licence"] in page
 
 
+def test_page_says_which_messages_are_not_real():
+    train = json.loads(evidence_page.MANIFEST.read_text(encoding="utf-8"))["splits"]["train"]
+    origins = evidence_page.count_by_origin(train)
+    assert sum(origins.values()) == train["rows"]
+    page = client.get("/evidence").text
+    for label, origin in {"marked real": "real", "synthetic": "synthetic", "written as examples": "written",
+                          "translated": "translated", "where the dataset does not say": "not stated"}.items():
+        assert f"<strong>{origins[origin]:,}</strong> {label}" in page
+
+
 def test_both_pages_link_to_each_other():
     assert 'href="/evidence"' in client.get("/").text
     response = client.get("/evidence")

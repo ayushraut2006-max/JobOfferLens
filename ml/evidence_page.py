@@ -23,6 +23,14 @@ SPLIT_NAMES = {
 }
 
 
+def count_by_origin(split: dict) -> dict[str, int]:
+    """Count messages by what the dataset says they are. The keys look like "jobkavach / synthetic / scam"."""
+    counts = dict.fromkeys(("real", "synthetic", "written", "translated", "not stated"), 0)
+    for key, rows in split["by_source"].items():
+        counts[key.split(" / ")[1]] += rows
+    return counts
+
+
 def split_row(name: str, split: dict) -> str:
     cells = "".join(f"<td>{split[column]:,}</td>" for column in ("rows", "scam", "genuine"))
     return f'<tr><th scope="row">{SPLIT_NAMES[name]}</th>{cells}</tr>'
@@ -39,6 +47,7 @@ def source_item(name: str, source: dict, splits: dict) -> str:
 def build() -> str:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     splits, sources = manifest["splits"], manifest["sources"]
+    origins = count_by_origin(splits["train"])
     removed = {reason: sum(counts.values()) for reason, counts in manifest["removed"].items()}
 
     def lines(items):
@@ -49,6 +58,15 @@ def build() -> str:
         source_count=len(sources),
         splits=lines(split_row(name, split) for name, split in splits.items()),
         sources=lines(source_item(name, source, splits) for name, source in sources.items()),
+        train_rows=f"{splits['train']['rows']:,}",
+        real=f"{origins['real']:,}",
+        synthetic=f"{origins['synthetic']:,}",
+        written=f"{origins['written']:,}",
+        translated=f"{origins['translated']:,}",
+        not_stated=f"{origins['not stated']:,}",
+        # See "Known limits" in ml/data/README.md: this dataset marks them as real, but they read like templates.
+        template_like=splits["eval_real"]["by_source"]["indian_social / real / genuine"],
+        final_genuine=splits["eval_real"]["genuine"],
         not_english=removed["Hinglish"] + removed["not clearly English"] + removed["not in Latin script"],
         near_copies=removed["near-copy of an evaluation row"] + removed["near-copy of a development row"],
         ai_prompts=removed["instruction to an AI, not a message"],

@@ -69,8 +69,17 @@
 $splits
               </tbody>
             </table>
+            <h3>Not all of them are real</h3>
+            <p>The $train_rows messages for writing the rules are:</p>
+            <ul class="counts">
+              <li><strong>$real</strong> marked real by their dataset, mostly long job adverts</li>
+              <li><strong>$synthetic</strong> synthetic, so not real messages</li>
+              <li><strong>$written</strong> written as examples</li>
+              <li><strong>$translated</strong> translated</li>
+              <li><strong>$not_stated</strong> where the dataset does not say</li>
+            </ul>
             <h3>What we removed</h3>
-            <ul class="removed">
+            <ul class="counts">
               <li><strong>$not_english</strong> in Hinglish, another language or another script</li>
               <li><strong>$near_copies</strong> close copies of a message kept for testing</li>
               <li><strong>$ai_prompts</strong> instructions to an AI, not messages</li>
@@ -102,7 +111,7 @@ $sources
         <h2>Known limitations</h2>
         <ul>
           <li><strong>A scam can get through.</strong> "No clear scam signals" does not mean that a job is real.</li>
-          <li><strong>A genuine message can be flagged.</strong> Only $eval_genuine messages kept for testing are genuine, so we cannot measure this well.</li>
+          <li><strong>A genuine message can be flagged.</strong> Only $eval_genuine messages kept for testing are genuine, so we cannot measure this well. In the final test, $template_like of the $final_genuine genuine messages read like templates.</li>
           <li><strong>The genuine data is weak.</strong> We found no real short messages from genuine recruiters to learn from. Many genuine examples are templates or long job adverts.</li>
           <li><strong>We had seen some test messages before.</strong> We built a practice version before the event, and it used some of the same rows.</li>
           <li><strong>It reads only text.</strong> It does not check the sender, the company, pictures or what is behind a link.</li>
