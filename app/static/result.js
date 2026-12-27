@@ -145,7 +145,6 @@ export function renderResult(message, result) {
   const band = BANDS[result.risk_band];
   const title = document.getElementById("band-title");
   title.textContent = band.title;
-  title.style.setProperty("--characters", band.title.length);
   document.getElementById("band-lead").textContent = band.lead;
   document.getElementById("advice-title").textContent = band.advice;
   document.getElementById("brand-band").textContent = band.title;
