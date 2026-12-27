@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- Built by "python -m ml.evidence_page" from ml/evidence_template.html. Change the template, not this page. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence and limitations: JobOfferLens</title>
+  <meta name="description" content="What JobOfferLens is based on, how we tested it and what it gets wrong.">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/evidence.css">
+</head>
+<body class="evidence">
+  <header class="site-header">
+    <a class="brand" href="/">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="logo-back" d="M0 0h32v32H0z"/>
+        <path class="logo-text" d="M6 8h16v3H6zM6 14.5h10v3H6zM6 21h13v3H6z"/>
+        <path class="logo-mark" d="M18 13.5h8v5h-8z"/>
+      </svg>
+      <span class="brand-name">JobOfferLens</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/></svg>
+        <span class="wide-only">Screener</span><span class="narrow-only">Check</span>
+      </a>
+      <span class="coming-soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
+        Practice<span class="visually-hidden"> (coming soon)</span>
+      </span>
+      <a href="/evidence" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg>
+        <span>Evidence<span class="wide-only"> &amp; limitations</span></span>
+      </a>
+    </nav>
+    <p class="notice">Not proof or an accusation. English only.</p>
+  </header>
+
+  <main>
+    <div class="evidence-top">
+      <h1>How far can you trust a result?</h1>
+      <p class="intro">What we tested, what the tool gets wrong and which data we used.</p>
+    </div>
+
+    <section class="tests">
+      <div class="panel">
+        <div>
+          <h2>Our own test messages</h2>
+          <p class="big-number">$passed of $total</p>
+          <p>gave the result we expected. We wrote these messages with AI help and fixed the expected results before the first run. They are not real messages, so this is not an accuracy score.</p>
+          <h3>Scores on real messages</h3>
+          <p><strong>Not measured yet.</strong> We will run the final test once, after the rules stop changing, and publish the result here even if it is low.</p>
+        </div>
+        <div>
+          <h3 class="mistakes-title">The $failed it got wrong</h3>
+          <ul class="mistakes">
+$mistakes
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="method">
+      <div class="panel">
+        <h2>How a check works</h2>
+        <ol>
+          <li><strong>Can we read it?</strong> The message must be in English, long enough and about a job.</li>
+          <li><strong>Which words raise concern?</strong> Written rules look for warning signs, such as a fee or a request for an OTP, and skip phrases like "no registration fee".</li>
+          <li><strong>How serious is it?</strong> One strong sign gives High risk. So do some pairs of weaker signs. Other weaker signs give Verify first.</li>
+        </ol>
+        <p>The tool uses rules only. It has no trained model, never opens a link and does not store messages.</p>
+      </div>
+    </section>
+
+    <section class="data">
+      <div class="panel">
+        <h2>The data</h2>
+        <p>We used $used English job messages from $source_count public datasets.</p>
+        <div class="data-columns">
+          <div>
+            <h3>How we split them</h3>
+            <table>
+              <thead><tr><th scope="col">Used for</th><th scope="col">Messages</th><th scope="col">Scam</th><th scope="col">Genuine</th></tr></thead>
+              <tbody>
+$splits
+              </tbody>
+            </table>
+            <h3>What we removed</h3>
+            <ul class="removed">
+              <li><strong>$not_english</strong> in Hinglish, another language or another script</li>
+              <li><strong>$near_copies</strong> close copies of a message kept for testing</li>
+              <li><strong>$ai_prompts</strong> instructions to an AI, not messages</li>
+              <li><strong>$exact_copies</strong> exact copies</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Where they come from</h3>
+            <ul class="sources">
+$sources
+            </ul>
+            <p>Scam Shield also collects work by Agarwal and others (2025), Nahapetyan and others (2024), Mishra and Soni (2022), and Nazario.</p>
+            <p>We picked the job messages, removed the rows listed here and relabelled the rest as scam or genuine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="limits">
+      <div class="panel">
+        <h2>Known limitations</h2>
+        <ul>
+          <li><strong>A scam can get through.</strong> "No clear scam signals" does not mean that a job is real.</li>
+          <li><strong>A genuine message can be flagged.</strong> Only $eval_genuine messages kept for testing are genuine, so we cannot measure this well.</li>
+          <li><strong>The genuine data is weak.</strong> We found no real short messages from genuine recruiters to learn from. Many genuine examples are templates or long job adverts.</li>
+          <li><strong>We had seen some test messages before.</strong> We built a practice version before the event, and it used some of the same rows.</li>
+          <li><strong>It reads only text.</strong> It does not check the sender, the company, pictures or what is behind a link.</li>
+          <li><strong>It knows only $names well-known names.</strong> A fake address that copies another company can go unnoticed.</li>
+          <li><strong>English only.</strong> Hindi, Hinglish and other languages are not checked.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Pattern-based risk screening only: not proof of fraud, not a legal finding, and not an accusation. Messages are not stored.</p>
+  </footer>
+</body>
+</html>
