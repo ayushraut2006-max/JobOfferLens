@@ -32,7 +32,7 @@ def pattern(words: str) -> re.Pattern[str]:
 CURRENCY = r"(?:[a-z]{0,3}[\u20b9$\u20ac\u00a3\u20a6\u20b1\u20b5]|\b(?:rs|inr|usd|aed|sar|qar|pkr|bdt|npr|lkr|ksh|kes|ngn|ghs|zar|rm|php|sgd|aud|cad|nzd|gbp|eur|[rn](?=\d))\b\.?|\br(?=\d)|\bn(?=\d))"
 UNIT = r"(?:rs|rupees|inr|usd|dollars|aed|dirhams|k|bucks|pesos?|euros?|rubles|riyals?|baht|yen|won|dinars|ringgit|ghs|php|pounds)"
 PIECES = {
-    "AMOUNT": rf"(?:{CURRENCY} ?(?:\d[\d,]{{0,12}}(?:\.\d{{1,2}})?k?\b|<number>)|(?<![\d,.])\d[\d,]{{0,12}}(?:\.\d{{1,2}})? ?(?:/-|{UNIT}\b))",
+    "AMOUNT": rf"(?:{CURRENCY} ?(?:\d[\d,]{{0,12}}(?:\.\d{{1,2}})?k?\b(?: (?:lakhs?|lacs?|thousand)\b)?|<number>)|(?<![\d,.])\d[\d,]{{0,12}}(?:\.\d{{1,2}})? ?(?:/-|{UNIT}\b)|\b(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty) )?(?:hundred|thousand|lakh) {UNIT}\b)",
     # A pay figure, with or without a currency. Datasets hide some numbers behind a tag.
     "PAY": rf"(?:{CURRENCY} ?)?(?:<(?:phone_)?number>|\d[\d,]{{1,12}}(?:\.\d{{1,2}})?)(?: ?{UNIT}\b)?",
     # What people are told the money is for.
@@ -40,22 +40,27 @@ PIECES = {
         r"(?:registration|application|enrol?lment|service|joining|onboarding|training|starter|joining kit|kit|certificat\w+|certification course|verification|background"
         r"|document\w*|processing|file|activation|account|admin\w*|security|caution|refundable|insurance|uniform|laptop|equipment|software|portal"
         r"|courier|delivery|shipping|interview|appointment|offer letter|placement|consultancy|clearance|medical|id card|badge|screening|installation"
-        r"|slot|booking|induction|membership|set-?up|guidance|token)"
+        r"|slot|booking|induction|membership|set-?up|guidance|token|form|papers)"
     ),
     "CHAT": r"(?:wh?ats?[ -]?app|wasap|whats(?=:)|telegram|signal (?:app|on your)|kakaotalk|wechat|line id)",
     # Work described only by its hours or place, not by a role.
     "ANY_JOB": r"(?:(?:part|full)[ -]?(?:/ ?|and |or )?(?:part|full)?[ -]?time(?: ?/ ?full[ -]?time)?(?: (?:job|work|employment|staff|team|jobs))?|(?:an |the )?online (?:part[ -]?time )?(?:job|work)|work(?:ing)? (?:from|at) home)",
-    "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|need|want)",
+    "GIVE": r"(?:share|send|provide|give|tell|forward|submit|confirm|read out|reply with|need|want)",
     "BANK_LOGIN": r"(?:(?:net ?banking|internet banking|online banking|bank) (?:login|log-in|password|credentials|username|user ?id|details and password)|net ?banking details)",
     "SECRET": (
         r"(?:otps?|one[ -]?time (?:password|passcode|code|pin)s?|verification code|(?:\d|four|six)[ -]digit (?:code|pin|number)|(?:upi|atm|card|debit card|credit card|bank) pin|m-?pin|cvv"
         r"|(?:net ?banking|internet banking|online banking|bank|email|card) (?:login|password|credentials|username|user ?id)|net ?banking details"
         r"|your passwords?|seed phrase|recovery phrase|private key|wallet key)"
     ),
+    "PAY_APP": r"(?:google ?pay|g-?pay|phone ?pe|paytm|zelle|venmo|cash ?app)",
+    "SCREEN_APP": r"(?:any ?desk|team ?viewer|quick ?support|rust ?desk|air ?droid|screen[ -]?(?:share|sharing|mirroring))",
+    # The words between a code and "send it to me". "Your OTP is 1234. Do not share it" is a real bank message.
+    "UP_TO": r"(?:(?!\b(?:not|never|no|don't|dont|avoid|anyone)\b)[^!?\n]){0,60}?",
     "FUNDS": r"(?:payments?|cheques?|checks|funds|money|transfers|cash)",
     "ID": (
-        r"(?:aadhaa?rs?(?: card| number)?|pan(?: card| number)|pan(?=,| and| &)|passport (?:copy|number|details|scan)|copy of your (?:passport|id|bank passbook)"
-        r"|bank (?:account )?(?:details|number|name|passbook)|ifsc|ssn|social security number|bvn|national id|id (?:card|number|copy)"
+        r"(?:aadhaa?rs?(?: card| number)?|pan(?: card| number)|(?<=and )pan\b|pan(?=,| and| &)|passport (?:copy|number|details|scan|photo|first|front)|(?<=your )(?:passport(?! size)|pan)\b"
+        r"|(?:copy|photo|picture|scan|image)s? of (?:your |the )?(?:passport|id|bank passbook)"
+        r"|(?:bank )?account number|bank (?:account )?(?:details|number|name|passbook)|ifsc|voter id|ssn|social security (?:number|card)|bvn|national id|id (?:card|number|copy)"
         r"|driving licen[cs]e|cancelled cheque|selfie|tax number)"
     ),
     "LINK_START": r"(?<![\w.-])(?:https?://)?",
@@ -65,24 +70,44 @@ PIECES = {
 }
 
 ASKED = r"(?:please|kindly|just|must|should|need to|needs to|have to|has to|required to|only|then|simply|first|now|and|to|by|you(?:'ll| will)?)"
-UNLOCK = r"(?:unlock|activat\w+|releas\w+|withdraw\w*|continue|upgrade|reach|open)"
-TRAVEL = r"(?:visa|work permit|permit|immigration|embassy|ticket|flight|emigration|sponsorship)"
+UNLOCK = r"(?:unlock|unfreeze|tak(?:e|ing) out|cash(?:ing)? out|activat\w+|releas\w+|withdraw\w*|continue|upgrade|reach|open)"
+TRAVEL = r"(?:visa|work permit|permit|immigration|embassy|ticket|flight|emigration|sponsorship|lmia)"
 TASK = r"(?:tasks?|tiers?|levels?|batch(?:es)?|queues?|orders?|earnings?|commissions?|wallet|balance|payouts?|vip|bookings?|sets?|profit)"
 
 ASKS_FOR_PAYMENT = [
     # "registration and training fee of Rs 500", "Rs 500 joining fee"
     pattern(r"(?:(?<!we )(?<!we'll )(?<!we will )\b(?:pay|deposit|remit) (?:the |a |an |your |our )?)?(?:{AMOUNT} )?(?:\b(?:one-?(?:time|off)|once-off|refundable|small|mandatory) )*\b{FOR}\b(?: (?:and |& |/ ?)?[\w-]+){0,3}? {FEE}\b(?:(?: of| is|:| -)? ?{AMOUNT})?"),
     # "pay Rs 500 for the background check", "deposit Rs 2,000 today"
-    pattern(rf"(?:(?<=[.!?:,;\n-] )|(?<=\n)|(?<![\s\S])|\b{ASKED} )(?:pay|remit|deposit|transfer|send|submit)(?: (?:us|me|a|an|the|only|just|small|one-time|refundable|initial|amount|sum|of|fee|deposit|total)){{0,4}} {{AMOUNT}}(?! ?(?:per|each|every|an? (?:hour|day|week|month)|/|daily|hourly|weekly|monthly))"),
+    pattern(rf"(?:(?<=[.!?:,;\n-] )|(?<=\n)|(?<![\s\S])|\b{ASKED} )(?:pay|remit|deposit|transfer|send|submit|{{PAY_APP}})(?: (?:us|me|a|an|the|only|just|small|one-time|refundable|initial|amount|sum|of|fee|deposit|total)){{0,4}} {{AMOUNT}}(?! ?(?:per|each|every|an? (?:hour|day|week|month)|/|daily|hourly|weekly|monthly))"),
+    # "Pay starts at $12 an hour" is about wages.
+    pattern(r"(?:(?<=[.!?:,;\n-] )|(?<=\n)|(?<![\s\S])|\b(?:please|kindly|just|must|should|need to|have to|you|you will|you can|when|by|staff|candidates?|members|everyone) )(?:pay|paying|depositing|arrange)(?! (?:you|them|him|her|his|their|staff|employees|workers)\b)(?: (?!(?:starts?|starting|is|rates?|ranges?|scale|from|up|between|at|begins?|varies|depends|will|can|grade|package)\b)[\w-]+){0,4}? {AMOUNT}(?! ?(?:per|each|every|an? (?:hour|day|week|month)|/|daily|hourly|weekly|monthly))"),
+    pattern(r"\b(?:we|agency|company|agent|office|consultancy|team|hr)(?: will| also| only| just)* (?:charges?|takes?|collects?) {AMOUNT}"),
+    pattern(r"{AMOUNT},? (?:(?:is|are) (?:pending|due|unpaid|collected|payable)|pay (?:after|before|when|once))\b"),
+    pattern(r"\b(?:small|refundable|nominal|minor|token|minimum|clearance|release) (?:charge|sum|amount|deposit|fee|payment) of {AMOUNT}"),
     # "purchase the starter pack of Rs 999"
     pattern(r"\b(?:purchase|buy) (?:the |a |your |our )?(?:[\w-]+ ){0,3}(?:pack|kit|equipment|laptop|materials?|software|uniform|course)\b(?:[^.!?\n]{0,60}?{AMOUNT})?"),
     # "a GHS 280 registration payment is required", "the deposit must be made first"
     pattern(r"(?:{AMOUNT} )?(?:(?:first|initial|assigned|small|refundable|registration|entry|starter) ){0,2}\b(?:payment|deposit|fee|charge)(?: of {AMOUNT})? (?:is|are|must be) (?:first |also )?(?:required|requested|needed|made first|paid (?:first|before))\b"),
     pattern(r"\bfees? ?(?:is |of |: ?|- ?)?{AMOUNT}"),
     pattern(r"\b(?:joining|starter|training|welcome) (?:kit|pack) ?(?:is |of |: ?|- ?)?{AMOUNT}|\b(?:registration|joining|activation) is {AMOUNT}"),
-    pattern(r"\brequires? (?:an? )?(?:[\w-]+ ){0,2}(?:deposit|fee|payment) of {AMOUNT}"),
-    pattern(r"{AMOUNT} (?:for|as) (?:the |your |a )?{FOR}\b(?: (?:kit|materials?|certificate|check|card|course|process)\b)?"),
+    pattern(r"\b(?:requires?|needs?) (?:an? )?(?:[\w-]+ ){0,2}(?:deposit|fee|payment) of {AMOUNT}"),
+    pattern(r"{AMOUNT} (?:for|as) (?:the |your |a )?(?:job )?{FOR}\b(?: (?:kit|materials?|certificate|check|card|course|process)\b)?"),
     pattern(r"\b(?:after|once|when) (?:the |your )?(?:payment|deposit|fee)\b(?: (?:is|has been|are))?(?: (?:made|done|paid|confirmed|verified|received|recorded|cleared))?,? (?:you|your|i|we)\b(?: will|'ll)?"),
+    pattern(r"\bpay for (?:your |the |an? )(?:own )?(?:[\w-]+ )?{FOR}\b(?: (?:check|kit|course|materials?))?"),
+    # "transfer the registration amount", "security amount Rs 3,000"
+    pattern(r"(?:\b(?:pay|transfer|deposit|send|clear|submit) (?:(?:the|your|a|full) ){0,2})?\b{FOR} (?:amount|money|costs?|expenses?)(?: of| is|:| -)? ?{AMOUNT}|\b{FOR} (?:will )?costs? you {AMOUNT}|\b(?:pay|transfer|deposit|send|clear|submit) (?:(?:the|your|a|full) ){0,2}{FOR} (?:amount|money)\b"),
+    pattern(r"\bcosts? (?:of|for) (?:the |your )?{FOR}\b[^.!?\n]{0,25}?{AMOUNT}|\bregistration ?[:-]? ?{AMOUNT}"),
+    pattern(r"\b(?:only|just|pay|send|costs?|it is) {AMOUNT} to (?:register|join|enrol?l|apply|sign up|book|reserve)\b"),
+    pattern(r"\badvance of {AMOUNT} (?:is (?:needed|required)|must be paid|has to be paid|to (?:hold|book|confirm|start|join|get|reserve|secure))\b"),
+    pattern(r"\bpay \d{1,2} ?(?:%|percent)[^.!?\n]{0,25}?\b(?:in advance|now|upfront|first)\b"),
+    pattern(r"\b(?:make|do|complete|clear|finish) (?:(?:the|a|an|your|initial|small|first|one[ -]time) ){0,3}payment (?:of {AMOUNT}|to (?:get|confirm|receive|join|start|book|activate|secure))"),
+    pattern(r"{AMOUNT} (?:has to|must|needs to|should|is to) be (?:paid|deposited|transferred|sent)\b(?: (?:for|before|to) (?:the |your )?[\w-]+)?"),
+    pattern(r"\b(?:buy|purchase) (?:an? |the |your |our )?(?:[\w-]+ ){0,3}(?:id|login|plan|membership|licen[cs]e|account|subscription)\b[^.!?\n]{0,20}?{AMOUNT}"),
+    pattern(rf"(?:(?<=[.!?:,;\n-] )|(?<=\n)|(?<![\s\S])|\b{ASKED} )scan (?:the |this |our |my )?(?:qr|bar ?code|code)\b[^.!?\n]{{0,20}}?\b(?:pay|send|transfer|deposit)\b"),
+    # Said of a named person, because "we give Rs 5,000" is the employer paying.
+    pattern(r"\b(?:give|hand(?: over)?) {AMOUNT}(?: in cash)? to (?:the |our |my |an? )?(?:agent|officer|manager|hr|guard|coordinator|consultant|staff|executive)\b"),
+    pattern(r"\b(?:only|just|pay|send|need) {AMOUNT} (?:in |as )?(?:an )?advance\b(?! (?:salary|pay|wages))"),
+    pattern(r"(?:\bpay )?\bhalf (?:of )?(?:the |your )?(?:[\w-]+ )?(?:money|amount|payment|fee)? ?(?:now|today|first|in advance|upfront)\b[^.!?\n]{0,10}?\b(?:half|rest|remaining|balance)\b[^.!?\n]{0,15}?\b(?:after|later|when|once)\b"),
     # "walk in with resume and fee", "upload the payment receipt to receive your offer letter"
     pattern(r"\b(?:bring|with) (?:your )?(?:resume|cv|documents) and fees?\b"),
     pattern(r"\bpayment (?:receipt|proof|screenshot)\b[^.!?\n]{0,40}\b(?:offer|joining|appointment) (?:letter|instructions)"),
@@ -110,9 +135,28 @@ RULES = [
         patterns=[
             # Start at the nearest verb, so "send your Aadhaar, share the OTP" stays two requests.
             pattern(r"\b{GIVE}\b(?:(?!\b{GIVE}\b)[^.!?\n]){0,60}?\b{SECRET}\b"),
-            pattern(r"\b{SECRET}\b[^.!?\n]{0,40}?\b(?:share|send|give|tell|forward|read(?: out)?) (?:it|them|that|this)\b"),
+            pattern(r"\b{SECRET}\b{UP_TO}\b(?:share|send|give|tell|forward|read(?: out)?) (?:me |us )?(?:it|them|that|this)\b(?! (?:job|post|message|link|page))"),
+            pattern(r"\b(?:tell|give|read|forward) (?:me|us) (?:the|that) (?:[\w-]+ )?code\b|\b(?:needs|wants|waiting for) (?:the |your |that |an )?{SECRET}\b"),
+            pattern(r"\b{SECRET}\b{UP_TO}\b(?:share|send|give|tell|forward|read(?: out)?) (?:(?:it |this )?(?:to |with |for )?(?:me|us|hr|our|job)\b)(?: the (?:number|code))?"),
+            pattern(r"\b(?:what(?:'s| is| was)|which) (?:the |your )?{SECRET}\b[^.!?\n]{0,40}\?"),
+            pattern(r"\bcode\b{UP_TO}\b(?:read|tell|send|forward) (?:it|that|them) (?:out )?to (?:me|us|hr)\b"),
+            pattern(r"\b(?:call|contact|message|ask)(?:ing|s)? (?:you )?for (?:the |your |an? )?{SECRET}\b"),
+            # An employer's own site can ask for a sign-in code, but a chat never needs one.
+            pattern(r"\b(?:enter|type|put|fill)\b[^.!?\n]{0,30}?\b{SECRET} (?:here|below|in (?:this|the) (?:chat|group))\b"),
+            pattern(r"\b(?:enter|type|put|fill|use|write)\b[^.!?\n]{0,20}?\byour [^.!?\n]{0,30}?\b(?:(?:upi|atm|card|debit card|credit card|bank) pin|m-?pin|cvv)\b"),
             # Codes are often typed into an employer's own site, but a bank login never is.
             pattern(r"\b(?:enter|fill|verify|update|log ?in)\b[^.!?\n]{0,40}?\b{BANK_LOGIN}\b|\benter your password (?:and|to) verify\b"),
+        ],
+    ),
+    Rule(
+        code="SCREEN_SHARING",
+        severity="strong",
+        title="It asks you to install a screen-sharing app",
+        explanation="These apps let a stranger see or control your phone, including your bank app and codes. No employer needs that to hire you.",
+        scam_type="identity_theft",
+        patterns=[
+            # Support jobs install these apps for customers, not for the person applying.
+            pattern(r"\b(?:install|download|open|get|keep|start|run|launch)\b (?:(?:the|an?|our|this|app|application|called) ){0,3}{SCREEN_APP}\b(?: app)?(?![^.!?\n]{0,40}\b(?:customers?|clients?|users?|employees)\b)"),
         ],
     ),
     Rule(
@@ -123,13 +167,19 @@ RULES = [
         scam_type="money_mule",
         patterns=[
             # Being paid into your own account is normal, so it must be someone else's money or be passed on.
-            pattern(r"\b(?:receiv\w+|accept\w*|collect\w*) (?:[\w-]+ ){0,2}?(?:customer|client|company|business|buyer|third[ -]party)s?'? {FUNDS}\b[^.!?\n]{0,40}?\b(?:(?:in|into|to|through|via|at) your (?:own |personal |home )?(?:bank |home )?(?:account|address|bank|home)|at home)\b(?:[^.!?\n]{0,30}?\b(?:transfer|forward|send|deposit|pass)\w*\b(?: (?:them|it|the|on|to|our|company|rest|balance|supplier|account)){1,5})?"),
-            pattern(r"\b(?:receiv\w+|accept\w*|collect\w*)\b[^.!?\n]{0,40}?\b{FUNDS}\b[^.!?\n]{0,60}?\b(?:(?:in|into|to|through|via|at) your (?:own |personal |home )?(?:bank |home )?(?:account|address|bank|home)|at home)\b[^.!?\n]{0,30}?\b(?:transfer|forward|send|deposit|pass)\w*\b(?: (?:them|it|the|on|to|our|company|rest|balance|supplier|account)){1,5}"),
+            pattern(r"\b(?:receiv\w+|accept\w*|collect\w*) (?:[\w-]+ ){0,2}?(?:customer|client|company|business|buyer|third[ -]party)s?'? {FUNDS}\b[^.!?\n]{0,40}?\b(?:(?:in|into|to|through|via|at) your (?:own |personal |home )?(?:bank |home )?(?:account|address|bank|home)|at home)\b(?:[^.!?\n]{0,30}?\b(?:transfer|forward|send|deposit|pass|convert)\w*\b(?: (?:them|it|the|on|to|our|company|rest|balance|supplier|account)){1,5})?"),
+            pattern(r"\b(?:receiv\w+|accept\w*|collect\w*)\b[^.!?\n]{0,40}?\b{FUNDS}\b[^.!?\n]{0,60}?\b(?:(?:in|into|to|through|via|at) your (?:own |personal |home )?(?:bank |home )?(?:account|address|bank|home)|at home)\b[^.!?\n]{0,30}?\b(?:transfer|forward|send|deposit|pass|convert)\w*\b(?: (?:them|it|the|on|to|our|company|rest|balance|supplier|account)){1,5}"),
             pattern(r"\breceiv\w+ (?:[\w-]+ ){0,4}cheques?\b(?:[^.!?\n]{0,60}?\b(?:deposit|forward|send|transfer)\w*(?: (?:them|it|the|each))?)?"),
             pattern(r"\bdeposit (?:[\w-]+ ){0,3}cheques?\b"),
             pattern(r"\b(?:forward|send|transfer|remit|wire)\w* (?:on )?(?:the |any |each |that )?(?:[\w-]+ )?(?:balance|remainder|rest|difference|remaining (?:\w+ )?(?:funds|money|amount|balance)|funds|cleared \w+) (?:\w+ )?(?:on )?to\b(?: (?:our|the|my|a|your)(?: [\w-]+){1,2})?"),
             pattern(r"\bopen (?:a |an )?(?:new )?(?:bank account|crypto wallet)\b[^.!?\n]{0,70}?\b(?:share|send|give|hand over)\b[^.!?\n]{0,20}?\b(?:login|details|access|passbook|card)\b"),
             pattern(r"\b(?:use|using|rent|need) your (?:own |personal )?(?:bank )?account (?:to|for)\b(?: [\w-]+){1,4}"),
+            pattern(r"\b(?:let|allow) (?:us|me|our [\w-]+) (?:to )?use your (?:bank )?account\b|\b(?:give|rent|lend) (?:out |us )?your (?:bank )?account (?:on|for) rent\b"),
+            pattern(r"\b(?:keep|take)(?:ing)? (?:(?:your|a|the) )?(?:\d{1,2} ?(?:%|percent)|{AMOUNT}|share|cut|part|commission|percentage)[^.!?\n]{0,50}?\b(?:send|transfer|forward|pass|deposit)\w* (?:on |me |us )?(?:the |any )?(?:rest|remaining|balance|remainder)\b"),
+            pattern(r"\b(?:deposit|credit|transfer|send|put)\w* (?:the |some )?(?:money|funds|cash|amounts?) (?:in|into|to) your (?:bank )?account\b[^.!?\n]{0,30}?\b(?:withdraw[^.!?\n]{0,15}? and (?:give|hand|send|pass|deposit)|transfer|forward|send|hand)\b(?: (?:it|cash|them))?"),
+            pattern(r"\bopen (?:new )?bank accounts? (?:for|in the name of) (?:us|our)\b"),
+            pattern(r"\b(?:collect|accept|pick up) (?:[\w-]+ ){0,3}(?:parcels?|packages?) at (?:your )?(?:home|own|address)\b"),
+            pattern(r"\b(?:parcels?|packages?)\b[^.!?\n]{0,60}?\b(?:post|send|ship|mail) (?:them|it) (?:again|abroad|overseas|onwards?)\b"),
             pattern(r"\bre-?ship(?:ping|s|ped)?\b(?: (?:it|them|parcels?|packages?|items|goods))?"),
             pattern(r"\breceiv\w+ (?:[\w-]+ ){0,3}(?:parcels?|packages?)\b[^.!?\n]{0,40}?\b(?:at (?:your|their) (?:home |own )?(?:address|home)|and (?:re)?(?:forward|send|ship))\b"),
             pattern(r"\b(?:buy|purchase|get|send) (?:[\w-]+ ){0,4}gift ?cards?\b"),
@@ -142,7 +192,7 @@ RULES = [
         title="It asks for money for a government job",
         explanation="Government jobs are never sold. Real exam fees are small and are paid only on the official website, not to a person or an agent.",
         scam_type="government_job",
-        patterns=[*ASKS_FOR_PAYMENT, pattern(r"\b(?:through|via|by|under) (?:a |the )?(?:special|vip|minister\w*|management|direct|back ?door) (?:quota|entry|reference|contacts?)\b")],
+        patterns=[*ASKS_FOR_PAYMENT, pattern(r"\btotal (?:cost|price|charges?|amount)(?: is|:)? ?{AMOUNT}"), pattern(r"\b(?:through|via|by|under) (?:a |the )?(?:special|vip|minister\w*|management|direct|back ?door) (?:quota|entry|reference|contacts?)\b")],
         only_with=GOVERNMENT_JOB,
     ),
     Rule(
@@ -155,6 +205,10 @@ RULES = [
             pattern(rf"(?:\b(?:pay|remit|deposit|send|transfer) )?(?:{{AMOUNT}} )?(?:the |a |your )?\b{TRAVEL}\b(?:[ ,/&-]+(?:and )?[\w-]+){{0,4}}? {{FEE}}\b(?:(?: of| is|:| -)? ?{{AMOUNT}})?"),
             pattern(rf"\b(?:pay|remit|deposit|send|transfer) (?:[\w-]+ ){{0,3}}?{{AMOUNT}}[^.!?\n]{{0,40}}?\b{TRAVEL}\b"),
             pattern(rf"\b{TRAVEL}\b[^.!?\n]{{0,40}}?,? (?:please |kindly |just |you must |you need to )(?:pay|remit|deposit|send|transfer) [^.!?\n]{{0,25}}?{{AMOUNT}}"),
+            pattern(rf"\b{TRAVEL}\b[^.!?\n]{{0,25}}?\bcosts? (?:you )?(?:[\w-]+ ){{0,2}}?{{AMOUNT}}"),
+            pattern(rf"{{AMOUNT}}(?: from (?:you|each|every)(?: [\w-]+)?)? for (?:[\w-]+ ){{0,2}}?{TRAVEL}\b"),
+            pattern(rf"\bcosts? (?:of|for) (?:the |your |an? )?{TRAVEL}\b[^.!?\n]{{0,30}}?{{AMOUNT}}"),
+            pattern(rf"\bpay\b(?: (?:[\w-]+|\d+%)){{0,3}}? (?:the |your )?{TRAVEL} (?:money|costs?|amount)\b"),
             pattern(rf"\bneeds? {{AMOUNT}} for (?:[\w-]+ ){{0,3}}?{TRAVEL}\b"),
         ],
     ),
@@ -167,12 +221,17 @@ RULES = [
         patterns=[
             pattern(r"\b(?:recharge|top[ -]?up)\b(?: (?:your|the|with|of|a|an|account|wallet|balance|only|just)){0,4} ?{AMOUNT}"),
             pattern(r"\brecharge (?:your|the) (?:\w+ )?(?:wallet|account|balance)\b|\brecharge to (?:continue|unlock|withdraw)\b|\bhigher recharge\b"),
-            pattern(rf"\b(?:deposit|recharge|top[ -]?up|add|pay|transfer|put in|balance|payment) ?[^.!?\n]{{0,45}}?\b(?:to|will|and|that) {UNLOCK}\b[^.!?\n]{{0,45}}?\b{TASK}\b"),
-            pattern(rf"\b(?:to|can) {UNLOCK}\b[^.!?\n]{{0,60}}?\b{TASK}\b[^.!?\n]{{0,60}}?\b(?:deposit\w*|recharge|top[ -]?up|pay|add|remit|send|transfer)\b(?:[^.!?\n]{{0,20}}?{{AMOUNT}})?"),
+            pattern(rf"\b(?:deposit|recharge|top[ -]?up|add|pay|transfer|put in|balance|payment) ?[^.!?\n]{{0,45}}?\b(?:to|will|and|that|can) {UNLOCK}\b[^.!?\n]{{0,45}}?\b{TASK}\b"),
+            pattern(rf"\b(?:to|can|before) {UNLOCK}\b[^.!?\n]{{0,60}}?\b{TASK}\b[^.!?\n]{{0,60}}?\b(?:deposit\w*|recharge|top[ -]?up|pay|add|remit|send|transfer|put in)\b(?:[^.!?\n]{{0,20}}?{{AMOUNT}})?"),
             pattern(rf"{{AMOUNT}}(?: [\w-]+){{0,3}} (?:to|will) {UNLOCK}\b[^.!?\n]{{0,45}}?\b{TASK}\b"),
             pattern(rf"\b{TASK} (?:requires?|needs?) [^.!?\n]{{0,20}}?{{AMOUNT}}(?: (?:deposit|top[ -]?up|recharge))?"),
             pattern(rf"\b(?:add|put|deposit|transfer) {{AMOUNT}} (?:to|into|in) (?:your|the) (?:task |app |work )?(?:balance|wallet|account)\b(?: to {UNLOCK}(?: it)?)?"),
-            pattern(r"\bneed to (?:recharge|top[ -]?up)\b(?: \d[\d,]*)?"),
+            pattern(rf"\b(?:add|put|deposit|invest)(?:ing)? {{AMOUNT}}(?! ?(?:per|for each|for every|/))[^.!?\n]{{0,30}}?\b{TASK}\b|\b{TASK}\b[^.!?\n]{{0,20}}?\bby (?:adding|depositing|paying) {{AMOUNT}}"),
+            pattern(r"\b(?:pay|clear) (?:(?:the|an?|your) )?(?:release|clearance|withdrawal|settlement) (?:charges?|fees?|tax|amount)\b"),
+            pattern(r"\b(?:need to|must|have to|please|kindly) (?:recharge|top[ -]?up)\b(?: \d[\d,]*)?"),
+            pattern(r"\byour (?:[\w-]+ ){0,2}(?:balance|wallet|account) (?:is|has|shows)\b[^.!?\n]{0,15}?\b(?:short|negative|insufficient|minus|frozen|locked|blocked)\b(?: by {AMOUNT})?"),
+            # "prepay Rs 1000 and you get Rs 1300 back"
+            pattern(r"\b(?:pre-?pay|deposit|invest|send|put|put in) {AMOUNT}[^.!?\n]{0,30}?\b(?:get|receive|earn|take) (?:back )?{AMOUNT}(?: back)?"),
             pattern(r"\bnegative balance\b|\bbalance is negative\b|\b(?:lucky|combination|combo|merge) (?:merge )?orders?\b|\bvip (?:merchant )?tasks?\b|\bmerchant (?:tasks?|orders?)\b"),
         ],
     ),
@@ -271,7 +330,13 @@ RULES = [
         scam_type="identity_theft",
         patterns=[
             pattern(r"\b(?:share|send|submit|provide|give) (?:us |me )?your bank account\b"),
-            pattern(r"\b(?:share|send|submit|provide|upload|give|forward|reply with|confirm|email|whatsapp|fill in)\b[^.!?\n()]{0,70}?\b{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+            pattern(r"\b(?:share|send|submit|provide|upload|give|forward|reply with|confirm|e?-?mail|whatsapp|fill|fill in|type|attach|drop|post|let (?:me|us) have)\b[^.!?\n()]{0,70}?\b{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+            # "mail hr@example.com with your PAN card": the address is explained by its own rule.
+            pattern(r"(?:(?<=\.com )|(?<=\.in )|(?<=\.org )|(?<=\.net )|(?<=\.co ))(?:with )?(?:(?:your|an?|the|scanned) )+{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+            # Many jobs need a driving licence, so only a request to send one counts.
+            pattern(r"\b(?:we|hr|i|office|team|staff)(?: will| also| is| are)? (?:needs?|requires?|wants?|waiting for) (?:(?:your|an?|the) )?(?!driving ){ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+            pattern(r"\b(?:documents?|details|papers|proofs?) (?:are )?(?:required|needed)\b[^.!?\n]{0,25}?: ?[^.!?\n]{0,30}?\b{ID}\b(?:[^.!?\n()]{1,30}?\b{ID}\b){0,4}"),
+            pattern(r"\b(?:your )?(?!driving ){ID}\b(?:[^.!?\n()]{1,20}?\b{ID}\b){0,4} (?:(?:is|are) (?:required|needed) (?:to|for|now|today|before)|(?:must|has to|have to|should|needs? to) be (?:sent|shared|uploaded|submitted))\b"),
         ],
     ),
     Rule(

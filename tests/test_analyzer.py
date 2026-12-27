@@ -11,6 +11,7 @@ SCAM_TYPES = {
 }
 GENUINE = Path(__file__).with_name("genuine_messages.txt")
 SMALL_BUSINESS = Path(__file__).with_name("small_business_messages.txt")
+SCAM_REQUESTS = Path(__file__).with_name("scam_requests.txt")
 SCREENER = Path(__file__).parents[1] / "app" / "static" / "screener.js"
 
 
@@ -57,6 +58,26 @@ def test_ordinary_recruiter_messages_get_no_warning():
     messages = GENUINE.read_text(encoding="utf-8").splitlines()
     assert len(messages) > 20
     assert [text for text in messages if analyze(text).risk_band != "NO_CLEAR_SCAM_SIGNALS"] == []
+
+
+def test_many_ways_of_asking_are_found():
+    # Simulated and AI-assisted, one "CODE|message" per line. They guard the rules and are not a measure of accuracy.
+    lines = SCAM_REQUESTS.read_text(encoding="utf-8").splitlines()
+    assert len(lines) > 100
+    missed = []
+    for line in lines:
+        code, message = line.split("|", 1)
+        if code not in {flag.code for flag in analyze(message).red_flags}:
+            missed.append(line)
+    assert missed == []
+
+
+def test_a_code_with_a_warning_is_not_a_request():
+    for message in [
+        "Your OTP for the job portal is 482913. Do not share it with anyone.",
+        "The job portal sends an OTP. We will never ask you to tell it to us.",
+    ]:
+        assert analyze(message).risk_band == "NO_CLEAR_SCAM_SIGNALS"
 
 
 def test_small_business_hiring_is_never_high_risk():

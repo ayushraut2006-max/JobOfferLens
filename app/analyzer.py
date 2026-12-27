@@ -40,6 +40,7 @@ OUT_OF_SCOPE: dict[RiskBand, tuple[str, str]] = {
 # The most urgent advice comes first, and each rule leads to one piece of advice.
 NEXT_STEPS = [
     ({"SECRET_CODE"}, "Do not share any OTP, PIN, CVV or password. If you already did, call your bank now."),
+    ({"SCREEN_SHARING"}, "Do not install a screen-sharing app. If you already did, remove it and call your bank now."),
     ({"MOVE_MONEY"}, "Do not receive or pass on money, cheques or parcels for anyone. If you already did, call your bank now."),
     ({"PAY_FIRST", "PAY_TO_UNLOCK", "GOVERNMENT_JOB_FEE", "VISA_FEE"}, "Do not pay anything. If you already paid, call your bank now and keep the payment details."),
     ({"EARLY_ID"}, "Do not send ID or bank details until you have confirmed the employer yourself."),
