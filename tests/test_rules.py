@@ -68,6 +68,49 @@ def test_no_payment_request(message):
 @pytest.mark.parametrize(
     "message",
     [
+        "We will pay your travel cost of Rs 1,840 for the interview.",
+        "We have approved Rs 950 for your interview travel. The money will be credited to your account on Friday.",
+        "Your train fare of ₹640 for the interview will be reimbursed to your bank account.",
+        "Your cab bill of Rs 420 for the interview was approved by HR.",
+        "The company will reimburse your hotel bill of Rs 2,300 for the interview.",
+        "Your travel cost of Rs 1,840 for the interview will be reimbursed. Please send your ticket to HR.",
+        "Your travel cost of Rs. 1,840 for the interview has been approved. Submit the bill before Friday.",
+        "Rs 1,200 for your interview travel was refunded to your account.",
+        "We will refund your travel cost of Rs 900 for the interview.",
+        "Your travel claim is approved. We will transfer Rs 1,200 for the interview to your account.",
+    ],
+)
+def test_money_paid_to_the_candidate_is_not_a_request(message):
+    assert codes(message) == set()
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Pay Rs 500 for the job, we will refund it later.",
+        "Pay Rs 500, we will refund it later.",
+        "Your travel cost of Rs 1,840 for the interview must be paid first. We will pay it back after joining.",
+        "Interview travel charges Rs 1,840. We will refund it into your account.",
+        "Your registration fee of Rs 500 has been approved. We will pay it into your account.",
+        "Your travel cost of Rs 1,840 for the interview is approved. Pay Rs 200 processing fee to receive it.",
+        "Send Rs 900 for the interview travel booking. The company will reimburse it.",
+        "To join the company pay Rs 500 for the interview travel.",
+        "Contact HR, send Rs 500 for interview travel today.",
+        "Your travel allowance is approved. Give Rs 300 for the interview slot to our agent.",
+        "Your travel cost of Rs 1,840 for the interview is approved. Google Pay Rs 200 to our agent.",
+        "We have approved your job. Rs 750 for the interview ticket, clear it today.",
+        "Hotel bill of Rs 900 for the interview is yours to clear today, HR has approved it.",
+        "Your travel cost of Rs 900 for the interview will be paid by you.",
+        "Deposit Rs 1,500 for your travel ticket, it will be credited with your first salary.",
+    ],
+)
+def test_a_promised_refund_is_still_a_request(message):
+    assert strong_codes(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
         "Recharge ₹2,000 to continue with today's tasks.",
         "Deposit ₹500 to unlock the higher commission level.",
         "Your account has a negative balance, please clear it to withdraw.",
@@ -198,6 +241,89 @@ def test_ordinary_job_messages_have_no_flags(message):
     assert codes(message) == set()
 
 
+@pytest.mark.parametrize(
+    ("message", "evidence"),
+    [
+        ("Send clear photos of your Aadhaar and PAN card before we tell you the company name.", "Send clear photos of your Aadhaar and PAN card before we tell you the company"),
+        ("For the job, share your passport copy. We will tell you the company name after that.", "share your passport copy"),
+        ("We cannot tell you the company name until you send your Aadhaar for this job.", "until you send your Aadhaar"),
+        ("We can't share the company name until we have your PAN card for this job.", "until we have your PAN card"),
+        ("The company name will be shared only after you send your PAN card.", "PAN card"),
+        ("Submit your Aadhaar card first, then we will disclose the client name.", "Submit your Aadhaar card"),
+    ],
+)
+def test_id_wanted_before_naming_the_company(message, evidence):
+    assert strong_codes(message) == {"ID_BEFORE_COMPANY"}
+    assert any(evidence in flag.evidence for flag in find_flags(message))
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Please send your resume, then we will share the company details.",
+        "The client name will be shared after your first interview. Carry a photo ID.",
+        "After you join, submit your PAN card and Aadhaar to the HR team of the company.",
+        "Send your PAN card to our HR team before your joining day at the company.",
+        "Submit your PAN card for payroll, then we will share the client details for your job.",
+        "Never send your Aadhaar for a job before they tell you the company name.",
+        "Please provide your ID number and company name at the front desk.",
+        "Send your PAN card and inform the company before your joining date.",
+        "Share your Aadhaar card, then give your current company name in the form.",
+        "Upload your ID card and then tell the company when you can start.",
+        "We will never ask for your Aadhaar before we tell you the company name.",
+    ],
+)
+def test_ordinary_id_and_company_wording(message):
+    assert "ID_BEFORE_COMPANY" not in codes(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "code", "evidence"),
+    [
+        ("Your number was picked by our HR team and your job is confirmed.", "SUDDEN_OFFER", "your job is confirmed"),
+        ("Congratulations! Your mobile number has been selected for a company job.", "SUDDEN_OFFER", "Your mobile number has been selected"),
+        ("Your WhatsApp number was randomly chosen by our recruiter.", "SUDDEN_OFFER", "randomly chosen"),
+        ("Dear candidate, your job is confirmed. Reply YES to accept.", "SUDDEN_OFFER", "your job is confirmed"),
+        ("Make 4,000 rupees a day from your phone, simple online job.", "EASY_PAY", "4,000 rupees a day"),
+        ("Earn Rs 3,500 per day in your free time, no experience needed.", "EASY_PAY", "Rs 3,500 per day"),
+        ("Get 2,000 rupees daily in your free hours, easy typing.", "EASY_PAY", "2,000 rupees daily"),
+        ("Open this link to get your appointment letter: http://offer-desk.example/get", "LETTER_LINK", "Open this link to get your appointment letter"),
+        ("Tap the link below to see your joining letter.", "LETTER_LINK", "letter"),
+        ("Click on this link and sign the contract today.", "LETTER_LINK", "Click on this link and sign the contract"),
+    ],
+)
+def test_other_wordings_of_weaker_signs(message, code, evidence):
+    assert any(flag.code == code and evidence in flag.evidence for flag in find_flags(message))
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Your job interview is confirmed for Monday at 10 AM.",
+        "Hi Meera, your position is confirmed. HR will email the joining details.",
+        "Hi Meera, your position is confirmed for the Analyst job. Reply yes to accept the 9 AM slot.",
+        "Your number was selected for the interview call list for the Analyst job.",
+        "Your reference number was approved by the payroll team.",
+        "Please confirm your phone number for the interview call.",
+        "Open this link to join the video interview at 3 PM.",
+        "The training is free. Our staff make 40 calls a day.",
+        "You will receive Rs 45,000 a month and free lunch every day.",
+    ],
+)
+def test_ordinary_wording_close_to_the_weaker_signs(message):
+    assert codes(message) == set()
+
+
+@pytest.mark.parametrize("scheme", ["", "https://"])
+def test_a_letter_behind_an_odd_link_is_two_signs(scheme):
+    message = f"Open this link to get your offer letter for the job: {scheme}jobs-offer.xyz/a"
+    assert codes(message) == {"LETTER_LINK", "ODD_LINK"}
+
+
+def test_a_free_offer_is_still_not_a_fee():
+    assert codes("Training fee is free for all staff.") == set()
+
+
 def test_a_denied_fee_does_not_hide_a_real_one():
     message = "There is no registration fee. Please pay ₹1,500 for the training kit."
     flags = find_flags(message)
@@ -218,7 +344,7 @@ def test_the_same_words_twice_are_marked_in_both_places():
     assert first.start == 0 and second.start == message.rindex("registration")
 
 
-@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay ", "a-", "a.", "like ", "hiring team ", "you are selected for ", "salary 500 ", "contact me ", "application ", "work from home ", "share pan, ", "x@"])
+@pytest.mark.parametrize("piece", ["pay ", "₹1 fee ", "no fee, ", "to unlock tasks ", "a", "1,", "registration ", "visa ", "receive cheque ", "share otp ", "railway job pay ", "a-", "a.", "like ", "hiring team ", "you are selected for ", "salary 500 ", "contact me ", "application ", "work from home ", "share pan, ", "x@", "send pan then ", "company name shared after ", "your number was picked ", "open this link ", "travel cost of ₹1 for the interview "])
 def test_a_long_message_is_checked_quickly(piece):
     started = time.perf_counter()
     find_flags((piece * 10_000)[:10_000])

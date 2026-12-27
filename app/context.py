@@ -16,7 +16,7 @@ MONEY_OR_ASKING = re.compile(r"\b(?:fees?|charg\w+|deposits?|pay\w*|costs?|money
 
 DENIED_AFTER = re.compile(
     r"^[^.!?;\n,]{0,25}?(?:(?:is|are|was|will be)? ?(?:not|never) (?:be )?(?:required|needed|necessary|charged|applicable|asked|collected|taken)"
-    r"|[:=-]? ?(?:nil|zero|none|waived|free)\b"
+    r"|[:=-]? ?(?:nil|zero|none|waived|free(?! ?(?:time|hours?|days?|moments?)))\b"
     r"|(?:paid|covered|borne|sponsored) by (?:the |our |your )?(?:company|employer|client|us)\b)"
     # Real government exams charge a small fee and exempt some groups.
     r"|^[^.!?;\n]{0,25}\bexempt"
@@ -39,6 +39,42 @@ WARNING = re.compile(
     r"|fraudsters?|scammers?|fake (?:agents?|recruiters?|calls?|emails?|messages?|offers?))\b"
     r".*\b(?:ask\w*|demand\w*|request\w*|collect\w*|claim\w*|seek\w*|for)\b"
 )
+
+# Money the candidate spent on the way to an interview: "your travel cost of Rs 1,840".
+OWN_EXPENSE = (
+    r"(?:(?:travel(?:l?ing)?|train|bus|flight|air|cab|taxi|auto|fuel|petrol|hotel|lodging|food|meals?|parking|conveyance|out[ -]of[ -]pocket|interview)(?: (?:and|or) [\w-]+)?"
+    r" (?:costs?|expenses?|fares?|tickets?|bills?|claims?|reimbursements?|allowances?))"
+)
+# Only "we" can go without "will": "to join the company pay Rs 500" is an order.
+THEY = r"\b(?:we(?: will|'ll| shall| have| also)*|(?:company|employer|hr|finance|accounts?)(?: team)?(?: will| shall| has| have| also)+)"
+GIVEN_BACK = r"(?:approved|reimbursed|refunded|credited|(?:paid|transferred|sent) (?:in)?to you|paid by (?:us|the company))"
+# The promise has to be about the expense itself, not about something else in the message.
+EXPENSE_PAID_BACK = re.compile(
+    rf"{THEY} (?:pay|paid|reimbursed?|refund(?:ed)?|cover(?:ed)?|credit(?:ed)?|approved?)(?: for)? (?:the |your |all )*{OWN_EXPENSE}\b"
+    rf"|\b{OWN_EXPENSE}\b[^.!?\n]{{0,60}}?\b(?:is|are|was|were|has been|have been|will be|being) (?:now |already |fully )?{GIVEN_BACK}"
+    rf"|{THEY} (?:approved?|reimbursed?|transfer(?:red)?|credit(?:ed)?|sent) [^.!?\n]{{0,25}}?\bfor (?:your |the )(?:interview )?(?:travel|conveyance)\b"
+    rf"|\bfor (?:your |the )(?:interview )?(?:travel|conveyance) (?:is|was|has been|will be) (?:now |already )?{GIVEN_BACK}"
+)
+# Harmless uses of "pay" and "send": the employer paying, and the candidate sending proof.
+NOT_ASKING = re.compile(
+    rf"{THEY} (?:pay|paid|reimbursed?|refund(?:ed)?|cover(?:ed)?|credit(?:ed)?|transfer(?:red)?|sen[dt]|approved?)\b(?! (?:\w+ )?back\b)"
+    rf"|\b(?:is|are|was|were|has been|have been|will be|being) (?:now |already |fully )?{GIVEN_BACK}"
+    r"|\b(?:send|submit|share|upload|give|attach|forward)(?: us| me| hr)? (?:(?:your|the|all|original|a copy of|copies of|travel|train|bus|flight|cab|hotel) )*(?:tickets?|bills?|receipts?|invoices?|boarding pass(?:es)?)\b"
+)
+# Any of these left over means the message may still want money, so the warning stays.
+STILL_ASKS = re.compile(
+    r"\b(?:pay|paying|paid|payable|payment|g-?pay|phone ?pe|paytm|upi|deposit\w*|send|give|hand|clear|settle|arrange|transfer|remit|recharge|top[ -]?up|scan|buy|purchase|book|refund\w*"
+    r"|fees?|charges?|registration|security|training|kit|visa|permit|advance|first|later|after (?:you )?(?:join|select|train)\w*)\b"
+)
+
+
+def is_repaid_expense(text: str, start: int, end: int) -> bool:
+    """Say whether text[start:end] is a cost the employer is paying back to the candidate."""
+    # The cost and the promise to pay it are often in neighbouring sentences. "Rs. 500" does not end one.
+    before = " ".join(SENTENCE_END.split(text[max(0, start - 300) : start].replace("rs. ", "rs "))[-2:])
+    after = " ".join(SENTENCE_END.split(text[end : end + 300].replace("rs. ", "rs "))[:2])
+    nearby = f"{before}{text[start:end]}{after}".replace("rs. ", "rs ")
+    return bool(EXPENSE_PAID_BACK.search(nearby)) and not STILL_ASKS.search(NOT_ASKING.sub(" ", nearby))
 
 
 def sentence_around(text: str, start: int, end: int) -> tuple[str, str]:
