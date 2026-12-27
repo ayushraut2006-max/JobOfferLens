@@ -3,6 +3,7 @@
 import re
 
 from app.input_checks import check_input
+from app.links import LINK_CODES, add_link_flags, find_links, link_list
 from app.rules import RULES, find_flags
 from app.schemas import AnalysisResult, RedFlag, RiskBand
 from app.text import plain
@@ -15,7 +16,7 @@ SPEAKS_FOR_EMPLOYER = re.compile(
 )
 # Weak signs that ordinary hiring almost never shows. Small businesses do use WhatsApp, free email,
 # daily pay and short deadlines, so those together stay at "verify first".
-SCAM_SIGNS = {"SUDDEN_OFFER", "CLICK_WORK", "ODD_LINK", "LETTER_LINK"}
+SCAM_SIGNS = {"SUDDEN_OFFER", "CLICK_WORK", "ODD_LINK", "LETTER_LINK"} | LINK_CODES
 EASY_PAY_FOR_A_VAGUE_JOB = {"EASY_PAY", "VAGUE_JOB"}
 UNUSUAL_CONTACT = {"FREE_EMAIL", "CHAT_ONLY", "ODD_LINK"}
 
@@ -44,7 +45,7 @@ NEXT_STEPS = [
     ({"MOVE_MONEY"}, "Do not receive or pass on money, cheques or parcels for anyone. If you already did, call your bank now."),
     ({"PAY_FIRST", "PAY_TO_UNLOCK", "GOVERNMENT_JOB_FEE", "VISA_FEE"}, "Do not pay anything. If you already paid, call your bank now and keep the payment details."),
     ({"EARLY_ID"}, "Do not send ID or bank details until you have confirmed the employer yourself."),
-    ({"ODD_LINK", "LETTER_LINK"}, "Do not open the link or install the app. Type the company's web address yourself."),
+    ({"ODD_LINK", "LETTER_LINK"} | LINK_CODES, "Do not open the link or install the app. Type the company's web address yourself."),
     ({"GOVERNMENT_JOB_FEE"}, "Look for this vacancy on the department's official website."),
     ({"VISA_FEE"}, "Ask the embassy or its official visa centre what the real process and fee are."),
     ({"FREE_EMAIL", "CHAT_ONLY", "NO_INTERVIEW", "URGENCY", "SUDDEN_OFFER", "VAGUE_JOB"}, "Find the company's phone number or careers page yourself, and ask if this job is real."),
@@ -62,7 +63,7 @@ def several_weak_signs_add_up(codes: set[str]) -> bool:
 def scam_types(message: str, flags: list[RedFlag]) -> list[str]:
     codes = {flag.code for flag in flags}
     types = [SCAM_TYPE_OF_RULE[code] for code in SCAM_TYPE_OF_RULE if code in codes and SCAM_TYPE_OF_RULE[code]]
-    if codes & UNUSUAL_CONTACT and SPEAKS_FOR_EMPLOYER.search(plain(message)):
+    if codes & LINK_CODES or codes & UNUSUAL_CONTACT and SPEAKS_FOR_EMPLOYER.search(plain(message)):
         types.append("recruiter_impersonation")
     return list(dict.fromkeys(types))
 
@@ -73,7 +74,8 @@ def analyze(message: str) -> AnalysisResult:
         uncertainty, next_step = OUT_OF_SCOPE[band]
         return AnalysisResult(risk_band=band, uncertainty=[uncertainty], next_steps=[next_step])
 
-    flags = find_flags(message)
+    links = find_links(message)
+    flags = add_link_flags(message, links, find_flags(message))
     codes = {flag.code for flag in flags}
     has_strong_sign = any(flag.severity == "strong" for flag in flags)
     if has_strong_sign or several_weak_signs_add_up(codes):
@@ -82,7 +84,7 @@ def analyze(message: str) -> AnalysisResult:
         band = "SUSPICIOUS_VERIFY" if flags else "NO_CLEAR_SCAM_SIGNALS"
 
     uncertainty = [NOT_CHECKED]
-    if codes & {"ODD_LINK", "LETTER_LINK"}:
+    if links or codes & {"ODD_LINK", "LETTER_LINK"}:
         uncertainty.append(LINKS_NOT_OPENED)
     if band == "HIGH_RISK" and not has_strong_sign:
         uncertainty.append("No single sign here is strong. The risk is high because several appear together.")
@@ -95,6 +97,7 @@ def analyze(message: str) -> AnalysisResult:
         risk_band=band,
         scam_types=scam_types(message, flags),
         red_flags=flags,
+        links=link_list(links),
         uncertainty=uncertainty,
         next_steps=next_steps,
     )

@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from app.analyzer import NEXT_STEPS, analyze
+from app.links import LINK_CODES
 from app.rules import RULES
 
 SCAM_TYPES = {
@@ -95,7 +96,7 @@ def test_high_risk_from_weak_signs_says_so():
 
 def test_every_rule_has_a_known_scam_type_and_a_next_step():
     assert {rule.scam_type for rule in RULES} - {None} <= SCAM_TYPES
-    assert {rule.code for rule in RULES} == set().union(*(codes for codes, _ in NEXT_STEPS))
+    assert {rule.code for rule in RULES} | LINK_CODES == set().union(*(codes for codes, _ in NEXT_STEPS))
 
 
 def test_no_message_is_called_safe():
