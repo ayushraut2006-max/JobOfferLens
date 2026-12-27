@@ -66,6 +66,7 @@ function buildSummary(band, result) {
     `JobOfferLens result: ${band.title}`,
     band.lead,
     ...list("Warning signs:", result.red_flags.map((flag) => `${flag.title}: "${flag.evidence}"`)),
+    ...list("Links in the message, not opened:", result.links.map((link) => `${link.text} (real website: ${link.site})`)),
     ...list("What to do next:", result.next_steps),
     ...list("What we could not verify:", result.uncertainty),
     "",
