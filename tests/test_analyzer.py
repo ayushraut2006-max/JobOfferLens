@@ -13,7 +13,7 @@ SCAM_TYPES = {
 GENUINE = Path(__file__).with_name("genuine_messages.txt")
 SMALL_BUSINESS = Path(__file__).with_name("small_business_messages.txt")
 SCAM_REQUESTS = Path(__file__).with_name("scam_requests.txt")
-SCREENER = Path(__file__).parents[1] / "app" / "static" / "screener.js"
+SAMPLES = Path(__file__).parents[1] / "app" / "static" / "samples.js"
 
 
 @pytest.mark.parametrize(
@@ -44,7 +44,7 @@ def test_bands_and_scam_types(message, band, types):
 
 
 def test_samples_on_the_page_give_the_expected_band():
-    samples = re.findall(r'name: "([^"]+)",\s+text: "([^"]+)"', SCREENER.read_text(encoding="utf-8"))
+    samples = re.findall(r'name: "([^"]+)",\s+text: "([^"]+)"', SAMPLES.read_text(encoding="utf-8"))
     assert {name: analyze(text).risk_band for name, text in samples} == {
         "Upfront fee": "HIGH_RISK",
         "Paid tasks": "HIGH_RISK",

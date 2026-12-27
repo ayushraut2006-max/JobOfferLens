@@ -1229,6 +1229,40 @@ mark.weak {
   .site-header {
     transition: background-color 0.3s;
   }
+
+  /* A page fades in when it opens. After that, screener.js moves the parts itself. */
+  body:not(.view-changed) main {
+    animation: arrive 0.3s ease-out;
+  }
+
+  body:not(.view-changed) .site-footer p,
+  dialog[open]::backdrop,
+  #info-dialog[open] {
+    animation: fade-in 0.3s ease-out;
+  }
+
+  .sheet[open] {
+    animation: sheet-up 0.3s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 /* Tablets: every title fits on one line. */

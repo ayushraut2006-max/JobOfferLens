@@ -25,6 +25,9 @@ def test_home_page_has_message_box_and_notice():
     [
         "/static/styles.css",
         "/static/evidence.css",
+        "/static/practice.css",
+        "/static/practice.js",
+        "/static/samples.js",
         "/static/screener.js",
         "/static/result.js",
         "/static/help.js",

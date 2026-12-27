@@ -57,6 +57,11 @@ def screener_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/practice", include_in_schema=False)
+def practice_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "practice.html")
+
+
 @app.get("/evidence", include_in_schema=False)
 def evidence_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "evidence.html")

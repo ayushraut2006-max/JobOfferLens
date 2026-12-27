@@ -1,4 +1,5 @@
-// Links each marked phrase to its reason: draws the line between them and tracks the selected one.
+// Marks the risky words and links each one to its reason: draws the line between them and tracks the
+// selected one. Message text is only ever added as text, never as HTML.
 
 const SVG = "http://www.w3.org/2000/svg";
 const wideScreen = window.matchMedia("(min-width: 62rem)");
@@ -11,6 +12,57 @@ const pagerCount = document.getElementById("reason-count");
 const previousButton = document.getElementById("previous-reason");
 const nextButton = document.getElementById("next-reason");
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+export function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Returns the message as text with <mark> around the evidence. Positions from the API count whole
+// characters, as Python does, so split the same way: JavaScript would count an emoji as two.
+// Each mark lists the flags it belongs to, as positions in the flags array. Practice marks only some of them.
+export function markMessage(message, flags, shown = flags) {
+  const characters = Array.from(message);
+  const valid = shown.filter((flag) => characters.slice(flag.start, flag.end).join("") === flag.evidence);
+  // Cutting at every start and end handles phrases that overlap.
+  const cuts = [...new Set([0, characters.length, ...valid.flatMap((flag) => [flag.start, flag.end])])]
+    .sort((a, b) => a - b);
+
+  const output = document.createDocumentFragment();
+  for (let i = 0; i < cuts.length - 1; i += 1) {
+    const text = characters.slice(cuts[i], cuts[i + 1]).join("");
+    const covering = valid.filter((flag) => flag.start <= cuts[i] && flag.end >= cuts[i + 1]);
+    if (covering.length === 0) {
+      output.append(text);
+    } else {
+      const strong = covering.some((flag) => flag.severity === "strong");
+      const mark = element("mark", strong ? "strong" : "weak", text);
+      mark.dataset.flags = covering.map((flag) => flags.indexOf(flag)).join(" ");
+      output.append(mark);
+    }
+  }
+  return output;
+}
+
+function reasonItem(flag, index) {
+  const strong = flag.severity === "strong";
+  const item = element("li", strong ? "reason strong" : "reason weak");
+  item.dataset.flag = index;
+  const title = element("h2");
+  const button = element("button", "", flag.title);
+  button.type = "button";
+  title.append(button);
+  item.append(
+    element("p", "reason-kind", strong ? "Strong signal" : "Weaker signal"),
+    title,
+    // The line and the mark show this on screen, so it is only for screen readers.
+    element("p", "visually-hidden", `Words in the message: ${flag.evidence}`),
+    element("p", "", flag.explanation),
+  );
+  return item;
+}
 
 let flagCount = 0;
 let active = null;
@@ -31,6 +83,7 @@ function addPath(shape, reason) {
   const path = document.createElementNS(SVG, "path");
   path.setAttribute("d", shape);
   path.setAttribute("class", reason.classList.contains("strong") ? "strong" : "weak");
+  path.dataset.flag = reason.dataset.flag;
   lines.append(path);
 }
 
@@ -79,7 +132,7 @@ function draw() {
   if (oneAtATime()) {
     drawLine(active);
   } else {
-    for (let flag = 0; flag < flagCount; flag += 1) drawLine(flag);
+    for (const reason of allReasons()) drawLine(reason.dataset.flag);
   }
 }
 
@@ -141,9 +194,10 @@ function step(change) {
 // During a swipe the line is hidden. Once the cards stop, it grows out of the new phrase.
 let swipeEnd = 0;
 function followSwipe() {
-  // Going back to the start for a new result also counts as scrolling, but the first card is already selected.
-  const atStart = track.scrollLeft < 1 && active === Number(allReasons()[0]?.dataset.flag);
-  if (atStart && !columns.classList.contains("swiping")) return;
+  // Showing a new result or a new reason also counts as scrolling, but then its card is already in place.
+  const card = findReason(active);
+  const inPlace = card && Math.abs(cardLeft(card)) <= 2;
+  if (inPlace && !columns.classList.contains("swiping")) return;
   columns.classList.add("swiping");
   finishOpening();
   selectVisibleCard();
@@ -200,14 +254,17 @@ function lineReveal() {
 // In reading order, color fills each marked phrase from left to right. Then the lines grow out of the
 // message, and each reason opens the moment its line arrives, so the movement never pauses.
 // Parts are uncovered, not moved, so the lines always end in the right place.
-function playReasons() {
-  const marks = [...messageView.querySelectorAll("mark")];
+// With "latest", only the reason that was just found moves.
+function playReasons(latest = null) {
+  const all = latest === null;
+  const marks = all ? [...messageView.querySelectorAll("mark")] : findMarks(latest);
   if (calmMotion.matches || marks.length === 0) return;
   const play = (part, frames, delay, duration, easing) =>
     opening.push(part.animate(frames, { delay, duration, easing, fill: "backwards" }));
   // Many marks follow each other faster, so nobody waits long.
   const gap = Math.min(150, 600 / marks.length);
-  const markStart = (place) => 200 + place * gap;
+  // A whole message first gets time to glide into place.
+  const markStart = (place) => (all ? 200 : 0) + place * gap;
 
   marks.forEach((mark, place) => {
     const color = getComputedStyle(mark).backgroundColor;
@@ -222,27 +279,58 @@ function playReasons() {
     ], markStart(place), 350, "ease-out");
   });
 
-  const joined = oneAtATime() ? [active] : allReasons().map((reason) => reason.dataset.flag);
+  const reasons = allReasons().filter((reason) => all || Number(reason.dataset.flag) === latest);
+  const joined = oneAtATime() ? [active] : reasons.map((reason) => reason.dataset.flag);
   const lineStart = 200 + Math.max(...joined.map((flag) => markStart(marks.indexOf(findMarks(flag)[0]))));
   const lineEnd = lineStart + 250;
-  if (lines.children.length > 0) play(lines, { clipPath: lineReveal() }, lineStart, 250, "linear");
+  if (all || lines.children.length === 1) {
+    if (lines.children.length > 0) play(lines, { clipPath: lineReveal() }, lineStart, 250, "linear");
+  } else {
+    // The older line must not disappear, so only the new one fades in.
+    const line = lines.querySelector(`[data-flag="${latest}"]`);
+    if (line) play(line, { opacity: [0, 1] }, lineStart, 250, "linear");
+  }
 
-  allReasons().forEach((reason, place) => {
+  reasons.forEach((reason, place) => {
     const fromRight = wideScreen.matches && reason.parentElement.id === "reasons-left";
     const clipPath = [fromRight ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", "inset(0)"];
     play(reason, { clipPath }, lineEnd + (oneAtATime() ? place * gap : 0), 350, "ease-out");
   });
 }
 
-// Call after the message and the reasons are on the page.
-export function startReasons(count) {
-  flagCount = count;
+// Shows the marked message with the reasons for the flags in "shown". Call it once the page is visible.
+// Practice adds reasons one by one: "latest" is the position of the new flag, which is then selected.
+export function showReasons(content, flags, shown = flags, latest = null) {
+  messageView.replaceChildren(content);
+  messageView.scrollTop = 0;
+
+  // Strong signals go on the left and weaker ones on the right. If there is only one kind, split it in
+  // half. Phones show the left list and then the right one, so this order works there too.
+  // All flags decide the sides, so a reason stays where it is when Practice adds another.
+  const sorted = [...flags].sort((a, b) => a.start - b.start);
+  const strong = sorted.filter((flag) => flag.severity === "strong");
+  const weak = sorted.filter((flag) => flag.severity !== "strong");
+  const mixed = strong.length > 0 && weak.length > 0;
+  const left = mixed ? strong : sorted.slice(0, Math.ceil(sorted.length / 2));
+  const right = mixed ? weak : sorted.slice(Math.ceil(sorted.length / 2));
+  const toItems = (side) =>
+    side.filter((flag) => shown.includes(flag)).map((flag) => reasonItem(flag, flags.indexOf(flag)));
+  document.getElementById("reasons-left").replaceChildren(...toItems(left));
+  document.getElementById("reasons-right").replaceChildren(...toItems(right));
+
+  flagCount = shown.length;
   clearTimeout(swipeEnd);
   columns.classList.remove("swiping");
   track.scrollLeft = 0;
-  const first = columns.querySelector(".reason");
-  select(first ? Number(first.dataset.flag) : null);
-  playReasons();
+  if (latest === null) {
+    const first = columns.querySelector(".reason");
+    select(first ? Number(first.dataset.flag) : null);
+    playReasons();
+  } else {
+    select(latest);
+    if (!wideScreen.matches) track.scrollLeft = cardLeft(findReason(latest));
+    playReasons(latest);
+  }
 }
 
 columns.addEventListener("click", (event) => {
